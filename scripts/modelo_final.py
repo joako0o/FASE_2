@@ -31,9 +31,26 @@ def vote(values):
     return max(ORDER, key=lambda label: (counts[label], -ORDER.index(label)))
 
 
-def verificar():
+def verificar(integral=True):
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))["sha256"]
     failures = [name for name, expected in manifest.items() if not (ROOT / name).is_file() or sha(ROOT / name) != expected]
+    if integral:
+        results = ROOT / "resultados"
+        analysis = results / "analisis_descriptivo"
+        models = ROOT / "modelos/wc600"
+        model_meta = json.loads((models / "manifest.json").read_text(encoding="utf-8"))
+        analysis_meta = json.loads((analysis / "manifest.json").read_text(encoding="utf-8"))
+        published = json.loads((results / "manifest.json").read_text(encoding="utf-8"))
+        if set(model_meta["archivos_sha256"]) != {f"miembro_{i}.joblib" for i in WEIGHTS}:
+            raise ValueError("Inventario de modelos incompleto")
+        if model_meta["entrenamiento_sha256"] != sha(TRAIN):
+            raise ValueError("Entrenamiento distinto al de los modelos")
+        for base, hashes in [(results, published["sha256"]), (analysis, analysis_meta["sha256_salidas"]),
+                             (ROOT, analysis_meta["fuentes_sha256"]), (models, model_meta["archivos_sha256"])]:
+            if not hashes:
+                raise ValueError(f"Manifiesto vacío: {base}")
+            failures.extend(str(base / name) for name, expected in hashes.items()
+                            if not (base / name).is_file() or sha(base / name) != expected)
     if failures: raise ValueError("Archivos ausentes o alterados: " + ", ".join(failures))
     data = pd.read_csv(TRAIN, dtype=str, keep_default_na=False)
     if len(data) != 1596 or not data.intervencion_id.is_unique: raise ValueError("Entrenamiento final inválido")
@@ -61,7 +78,7 @@ def inferir(bundle, texts):
 
 
 def predecir(input_path, output_path, models_dir=None, load_dir=None):
-    verificar(); source = pd.read_csv(input_path, dtype=str, keep_default_na=False)
+    verificar(integral=False); source = pd.read_csv(input_path, dtype=str, keep_default_na=False)
     if "texto" not in source or not len(source): raise ValueError("La entrada requiere una columna texto y al menos una fila")
     output_path = Path(output_path)
     if output_path.exists(): raise FileExistsError(f"No sobrescribir: {output_path}")

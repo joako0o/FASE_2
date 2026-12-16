@@ -56,6 +56,8 @@ Cada intervención pesa igual. Los conteos separan entrenamiento, gold y predicc
 
 ## Uso
 
+`verificar` comprueba los hashes declarados de los insumos, los cinco modelos, la clasificación y las fuentes y salidas descriptivas. Las pruebas comprueban además las relaciones entre tablas y generan la web en un directorio temporal.
+
 Python 3.11 recomendado:
 
 ```bash
@@ -103,7 +105,20 @@ De 649 pares, 632 coinciden en los tres campos, 11 difieren y 6 no permiten la c
 
 ### Lectura rápida de resultados
 
-Entre los miembros del Consejo con al menos 100 intervenciones, los scores medios continuos más positivos son Jorge Desormeaux (0,116; $n=221$), Vittorio Corbo (0,052; $n=455$), José De Gregorio (0,037; $n=1.047$) y Manuel Marfán (0,036; $n=855$). Los más negativos son Pablo García (-0,064; $n=100$), Enrique Marshall (-0,036; $n=483$), Rodrigo Vergara (-0,030; $n=1.026$), Joaquín Vial (-0,028; $n=231$) y Sebastián Claro (-0,022; $n=592$). Estas cifras describen tono clasificado, **no votos ni preferencias estructurales**. Siempre deben leerse junto con cobertura direccional: por ejemplo, va de 5,2% para Vial a 23,1% para Desormeaux en este conjunto.
+### Comparar consejeros en el mismo contexto
+
+[Consejeros por reunión](resultados/analisis_descriptivo/consejeros_por_reunion.csv) presenta la media del score no calibrado de las intervenciones H/D/N de cada consejero. `score_relativo` resta la media de los demás consejeros con datos en esa misma reunión, dando igual peso a cada persona y excluyendo al propio consejero. `n_pares` indica cuántos contribuyen a esa referencia. Sin pares no se calcula una diferencia.
+
+[Comparación por pares](resultados/analisis_descriptivo/comparacion_consejeros.csv) fija una cohorte de nueve miembros con al menos 100 intervenciones analizables en el universo completo y conserva esa cohorte al filtrar por relevancia. Todas las diferencias son **A menos B**:
+
+- `diferencia_historica`: media por intervención de cada persona durante todo su periodo observado.
+- `diferencia_medias_reunion`: mismo periodo de cada persona, pero cada reunión pesa igual.
+- `diferencia_compartidas`: media de las diferencias en las reuniones con datos de ambos. Si `n_compartidas` es cero, queda vacía, no indica empate.
+
+Diez de los 36 pares no comparten reuniones. Entre los 26 restantes, la diferencia histórica y la emparejada tienen signos opuestos en 12 pares del universo completo y 10 del relevante. Cambian tanto la ponderación como los periodos comparados. No es un ranking de preferencias estructurales ni una estimación causal.
+
+Las cuatro tablas `orientacion_*` y la tabla por consejero y reunión incluyen `score_sin_entrenamiento` y su denominador `n_sin_entrenamiento`. Excluyen las filas usadas en el ajuste, no todas las reuniones de entrenamiento. El promedio completo pasa de 0,006297 (9.724 filas) a 0,000955 (8.128); el signo anual se conserva en los once años. Cambia la composición de la muestra: este contraste no mide por sí solo el sobreajuste. No se reentrena el modelo y el gold evaluable permanece en el contraste.
+
 
 Según las **anotaciones humanas históricas**, los tres tópicos principales varían: De Gregorio y Vergara concentran primero `debate`; Desormeaux y Vial, `escenario_internacional`; Marshall, `debate`; Marfán, `debate` y `mercados_financieros`; Claro, `debate`, `escenario_internacional` y `mercados_financieros`. Estas afirmaciones no deben atribuirse a W+C+600 ni al modelo temático. Las tablas conservan conteos y proporciones para no confundir volumen de habla con especialización. El vocabulario frecuente muestra uso; el distintivo, sobrerrepresentación. Ambos excluyen apertura/cierre, comunicado y decisión final, pero todavía pueden reflejar estilo y función institucional además de contenido económico.
 
@@ -232,7 +247,7 @@ Estos valores se guardan como **no calibrados**. La etiqueta final dura es el vo
 
 ### 4. Entrenamiento, agrupación y purga
 
-El entrenamiento final contiene 1.596 intervenciones únicas. Cada uno de los cinco miembros recibe las filas indicadas en la columna `miembros`, con tamaños 1.494, 1.450, 1.453, 1.473 y 1.466. La evaluación se agrupó por `meeting_id` para impedir que una reunión apareciera a ambos lados del ajuste. También se eliminaron coincidencias de texto normalizado.
+El entrenamiento final contiene 1.596 intervenciones únicas. Cada uno de los cinco miembros recibe las filas indicadas en la columna `miembros`, con tamaños 1.494, 1.450, 1.453, 1.473 y 1.466. La evaluación se agrupó por `meeting_id` para impedir que una reunión apareciera a ambos lados del ajuste. La purga textual depende de la normalización aplicada. Al eliminar también la puntuación queda una fórmula institucional repetida en reuniones distintas; véase [el contraste de sensibilidad](docs/RESULTADOS_LIMITACIONES.md#coincidencias-textuales-entre-reuniones).
 
 Las 33 reuniones de la evaluación ciega fueron excluidas completamente del ajuste prospectivo. De 300 decisiones humanas cerradas, una quedó como `no_puedo_decidir`; las métricas se calcularon sobre 299.
 

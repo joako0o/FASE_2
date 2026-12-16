@@ -1,0 +1,73 @@
+universo,actor_a,actor_b,n_reuniones_a,n_reuniones_b,n_compartidas,diferencia_historica,diferencia_medias_reunion,diferencia_compartidas
+todas_las_intervenciones,Enrique Marshall Rivera,Joaquín Vial Ruiz-Tagle,116,47,43,-0.008038562846898058,0.018825741110589655,-0.1126212264815519
+todas_las_intervenciones,Enrique Marshall Rivera,Jorge Desormeaux Jiménez,116,58,46,-0.15187850497482389,-0.2001041516650618,-0.03806429721747204
+todas_las_intervenciones,Enrique Marshall Rivera,José De Gregorio Rebeco,116,83,71,-0.07286979003971582,-0.12431662437757765,0.007617523693674007
+todas_las_intervenciones,Enrique Marshall Rivera,Manuel Marfán Lewis,116,106,94,-0.07149887784750095,-0.05899580174896907,-0.0011806205802265151
+todas_las_intervenciones,Enrique Marshall Rivera,Pablo García Silva,116,22,18,0.028041534268003654,0.03937282855262768,-0.11508154124244999
+todas_las_intervenciones,Enrique Marshall Rivera,Rodrigo Vergara Montes,116,72,68,-0.005825491321521173,-0.028030111144783154,-0.10433012718840032
+todas_las_intervenciones,Enrique Marshall Rivera,Sebastián Claro Edwards,116,97,93,-0.013600732304443027,0.005466994799817677,-0.055793670266809335
+todas_las_intervenciones,Enrique Marshall Rivera,Vittorio Corbo Lioi,116,35,23,-0.0881064535463491,-0.07199293830515571,0.20087856676315036
+todas_las_intervenciones,Joaquín Vial Ruiz-Tagle,Jorge Desormeaux Jiménez,47,58,0,-0.14383994212792584,-0.21892989277565145,
+todas_las_intervenciones,Joaquín Vial Ruiz-Tagle,José De Gregorio Rebeco,47,83,0,-0.06483122719281775,-0.1431423654881673,
+todas_las_intervenciones,Joaquín Vial Ruiz-Tagle,Manuel Marfán Lewis,47,106,23,-0.06346031500060288,-0.07782154285955872,0.020213164615826208
+todas_las_intervenciones,Joaquín Vial Ruiz-Tagle,Pablo García Silva,47,22,22,0.03608009711490171,0.020547087442038023,0.020430633321197402
+todas_las_intervenciones,Joaquín Vial Ruiz-Tagle,Rodrigo Vergara Montes,47,72,47,0.002213071525376885,-0.04685585225537281,0.009492797216033739
+todas_las_intervenciones,Joaquín Vial Ruiz-Tagle,Sebastián Claro Edwards,47,97,47,-0.005562169457544969,-0.013358746310771979,0.030319246016846824
+todas_las_intervenciones,Joaquín Vial Ruiz-Tagle,Vittorio Corbo Lioi,47,35,0,-0.08006789069945104,-0.09081867941574537,
+todas_las_intervenciones,Jorge Desormeaux Jiménez,José De Gregorio Rebeco,58,83,58,0.07900871493510807,0.07578752728748414,0.04382434103403758
+todas_las_intervenciones,Jorge Desormeaux Jiménez,Manuel Marfán Lewis,58,106,57,0.08037962712732294,0.14110834991609272,0.10513316814223683
+todas_las_intervenciones,Jorge Desormeaux Jiménez,Pablo García Silva,58,22,0,0.17992003924282754,0.23947698021768948,
+todas_las_intervenciones,Jorge Desormeaux Jiménez,Rodrigo Vergara Montes,58,72,0,0.1460530136533027,0.17207404052027864,
+todas_las_intervenciones,Jorge Desormeaux Jiménez,Sebastián Claro Edwards,58,97,24,0.13827777267038086,0.20557114646487948,0.03583246919593496
+todas_las_intervenciones,Jorge Desormeaux Jiménez,Vittorio Corbo Lioi,58,35,34,0.06377205142847478,0.12811121335990608,0.20664626226810387
+todas_las_intervenciones,José De Gregorio Rebeco,Manuel Marfán Lewis,83,106,81,0.0013709121922148779,0.06532082262860858,0.03920848373898317
+todas_las_intervenciones,José De Gregorio Rebeco,Pablo García Silva,83,22,0,0.10091132430771947,0.16368945293020534,
+todas_las_intervenciones,José De Gregorio Rebeco,Rodrigo Vergara Montes,83,72,23,0.06704429871819464,0.0962865132327945,-0.09773388034563746
+todas_las_intervenciones,José De Gregorio Rebeco,Sebastián Claro Edwards,83,97,48,0.05926905773527279,0.12978361917739534,-0.004562828959007901
+todas_las_intervenciones,José De Gregorio Rebeco,Vittorio Corbo Lioi,83,35,35,-0.015236663506633281,0.052323686072421945,0.17506257966996513
+todas_las_intervenciones,Manuel Marfán Lewis,Pablo García Silva,106,22,0,0.0995404121155046,0.09836863030159675,
+todas_las_intervenciones,Manuel Marfán Lewis,Rodrigo Vergara Montes,106,72,47,0.06567338652597976,0.030965690604185914,-0.05039331281437203
+todas_las_intervenciones,Manuel Marfán Lewis,Sebastián Claro Edwards,106,97,71,0.057898145543057916,0.06446279654878674,0.010808869060835818
+todas_las_intervenciones,Manuel Marfán Lewis,Vittorio Corbo Lioi,106,35,35,-0.01660757569884816,-0.012997136556186645,0.06714742757856126
+todas_las_intervenciones,Pablo García Silva,Rodrigo Vergara Montes,22,72,22,-0.03386702558952483,-0.06740293969741083,-0.00417825502674363
+todas_las_intervenciones,Pablo García Silva,Sebastián Claro Edwards,22,97,22,-0.041642266572446685,-0.033905833752810005,0.006469585197209206
+todas_las_intervenciones,Pablo García Silva,Vittorio Corbo Lioi,22,35,0,-0.11614798781435276,-0.11136576685778339,
+todas_las_intervenciones,Rodrigo Vergara Montes,Sebastián Claro Edwards,72,97,72,-0.007775240982921854,0.033497105944600834,0.05198222387137295
+todas_las_intervenciones,Rodrigo Vergara Montes,Vittorio Corbo Lioi,72,35,0,-0.08228096222482792,-0.04396282716037256,
+todas_las_intervenciones,Sebastián Claro Edwards,Vittorio Corbo Lioi,97,35,0,-0.07450572124190608,-0.07745993310497339,
+intervenciones_relevantes,Enrique Marshall Rivera,Joaquín Vial Ruiz-Tagle,116,47,43,-0.008654618129486182,0.018118331487651147,-0.11267706196297887
+intervenciones_relevantes,Enrique Marshall Rivera,Jorge Desormeaux Jiménez,116,58,46,-0.15259967147541684,-0.20076047776243947,-0.03938613067124928
+intervenciones_relevantes,Enrique Marshall Rivera,José De Gregorio Rebeco,116,83,71,-0.10229414411619879,-0.1392702957056408,-0.010168581678758483
+intervenciones_relevantes,Enrique Marshall Rivera,Manuel Marfán Lewis,116,106,94,-0.0737929884034106,-0.06099259646835839,-0.00175912797876926
+intervenciones_relevantes,Enrique Marshall Rivera,Pablo García Silva,116,22,18,0.027320367767410703,0.03871650245525002,-0.11508154124244999
+intervenciones_relevantes,Enrique Marshall Rivera,Rodrigo Vergara Montes,116,72,68,0.03545429683089389,0.039361258487293105,-0.03148158516261863
+intervenciones_relevantes,Enrique Marshall Rivera,Sebastián Claro Edwards,116,97,93,-0.013578056300036247,0.005370359432866439,-0.056152772129854374
+intervenciones_relevantes,Enrique Marshall Rivera,Vittorio Corbo Lioi,116,35,23,-0.20281299923555704,-0.1941031195705517,0.08199346176781999
+intervenciones_relevantes,Joaquín Vial Ruiz-Tagle,Jorge Desormeaux Jiménez,47,58,0,-0.14394505334593066,-0.21887880925009062,
+intervenciones_relevantes,Joaquín Vial Ruiz-Tagle,José De Gregorio Rebeco,47,83,0,-0.0936395259867126,-0.15738862719329197,
+intervenciones_relevantes,Joaquín Vial Ruiz-Tagle,Manuel Marfán Lewis,47,106,23,-0.06513837027392441,-0.07911092795600953,0.023619278888472855
+intervenciones_relevantes,Joaquín Vial Ruiz-Tagle,Pablo García Silva,47,22,22,0.035974985896896884,0.020598170967598868,0.020430633321197402
+intervenciones_relevantes,Joaquín Vial Ruiz-Tagle,Rodrigo Vergara Montes,47,72,47,0.04410891496038007,0.021242926999641962,0.1112027931510518
+intervenciones_relevantes,Joaquín Vial Ruiz-Tagle,Sebastián Claro Edwards,47,97,47,-0.004923438170550066,-0.012747972054784708,0.03210871577349913
+intervenciones_relevantes,Joaquín Vial Ruiz-Tagle,Vittorio Corbo Lioi,47,35,0,-0.19415838110607087,-0.21222145105820284,
+intervenciones_relevantes,Jorge Desormeaux Jiménez,José De Gregorio Rebeco,58,83,58,0.05030552735921805,0.06149018205679864,0.037679399059694765
+intervenciones_relevantes,Jorge Desormeaux Jiménez,Manuel Marfán Lewis,58,106,57,0.07880668307200624,0.13976788129408108,0.10242222184086064
+intervenciones_relevantes,Jorge Desormeaux Jiménez,Pablo García Silva,58,22,0,0.17992003924282754,0.23947698021768948,
+intervenciones_relevantes,Jorge Desormeaux Jiménez,Rodrigo Vergara Montes,58,72,0,0.18805396830631071,0.24012173624973257,
+intervenciones_relevantes,Jorge Desormeaux Jiménez,Sebastián Claro Edwards,58,97,24,0.1390216151753806,0.2061308371953059,0.036475878810214794
+intervenciones_relevantes,Jorge Desormeaux Jiménez,Vittorio Corbo Lioi,58,35,34,-0.0502133277601402,0.006657358191887758,0.08234952806705997
+intervenciones_relevantes,José De Gregorio Rebeco,Manuel Marfán Lewis,83,106,81,0.02850115571278819,0.07827769923728244,0.0516987888296902
+intervenciones_relevantes,José De Gregorio Rebeco,Pablo García Silva,83,22,0,0.1296145118836095,0.17798679816089083,
+intervenciones_relevantes,José De Gregorio Rebeco,Rodrigo Vergara Montes,83,72,23,0.13774844094709268,0.17863155419293392,-0.06298681331022409
+intervenciones_relevantes,José De Gregorio Rebeco,Sebastián Claro Edwards,83,97,48,0.08871608781616254,0.14464065513850727,0.01958853566884547
+intervenciones_relevantes,José De Gregorio Rebeco,Vittorio Corbo Lioi,83,35,35,-0.10051885511935825,-0.05483282386491088,0.05360872450194679
+intervenciones_relevantes,Manuel Marfán Lewis,Pablo García Silva,106,22,0,0.1011133561708213,0.09970909892360841,
+intervenciones_relevantes,Manuel Marfán Lewis,Rodrigo Vergara Montes,106,72,47,0.10924728523430449,0.1003538549556515,-0.008610258747169685
+intervenciones_relevantes,Manuel Marfán Lewis,Sebastián Claro Edwards,106,97,71,0.06021493210337435,0.06636295590122482,0.01074673286209463
+intervenciones_relevantes,Manuel Marfán Lewis,Vittorio Corbo Lioi,106,35,35,-0.12902001083214643,-0.13311052310219332,-0.049457086459660723
+intervenciones_relevantes,Pablo García Silva,Rodrigo Vergara Montes,22,72,22,0.008133929063483189,0.0006447560320430937,0.11944947453472034
+intervenciones_relevantes,Pablo García Silva,Sebastián Claro Edwards,22,97,22,-0.04089842406744695,-0.033346143022383576,0.007577328166358724
+intervenciones_relevantes,Pablo García Silva,Vittorio Corbo Lioi,22,35,0,-0.23013336700296774,-0.23281962202580173,
+intervenciones_relevantes,Rodrigo Vergara Montes,Sebastián Claro Edwards,72,97,72,-0.04903235313093014,-0.03399089905442667,-0.015525913939905316
+intervenciones_relevantes,Rodrigo Vergara Montes,Vittorio Corbo Lioi,72,35,0,-0.23826729606645092,-0.2334643780578448,
+intervenciones_relevantes,Sebastián Claro Edwards,Vittorio Corbo Lioi,97,35,0,-0.1892349429355208,-0.19947347900341814,

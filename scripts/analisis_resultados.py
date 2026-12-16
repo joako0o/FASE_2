@@ -1,6 +1,7 @@
 """Construye vistas H/D/N, agregados, tópicos, actores y léxico del corpus clasificado."""
 
 import hashlib
+from itertools import combinations
 import json
 import re
 from pathlib import Path
@@ -181,12 +182,64 @@ def log_odds(matrix, mask_a, mask_b, names, label_a, label_b, top=500):
     return pd.concat([positive, negative], ignore_index=True)
 
 
+def export_council_comparisons(universes, out):
+    """Igual peso por consejero y reunión. Cohorte fija en los dos universos."""
+    full = universes["todas_las_intervenciones"]
+    counts = full.loc[full.tipo_actor.eq("miembro_consejo"), "actor"].value_counts()
+    cohort = sorted(counts[counts >= 100].index)
+    meetings, pairs = [], []
+    for universe, rows in universes.items():
+        council = rows[rows.tipo_actor.eq("miembro_consejo")]
+        table = council.groupby(["meeting_id", "fecha", "actor"], as_index=False).agg(
+            n_intervenciones=("actor", "size"),
+            score=("score_hd_continuo", "mean"),
+            n_sin_entrenamiento=("score_externo", "count"),
+            score_sin_entrenamiento=("score_externo", "mean"),
+        )
+        by_meeting = table.groupby("meeting_id").score
+        others = by_meeting.transform("count") - 1
+        table["n_pares"] = others
+        table["media_otros"] = (by_meeting.transform("sum") - table.score) / others.where(others.gt(0))
+        table["score_relativo"] = table.score - table.media_otros
+        table.insert(0, "universo", universe)
+        meetings.append(table)
+        matrix = table.pivot(index="meeting_id", columns="actor", values="score").reindex(columns=cohort)
+        historical = council.groupby("actor").score_hd_continuo.mean().reindex(cohort)
+        for a, b in combinations(cohort, 2):
+            difference = (matrix[a] - matrix[b]).dropna()
+            pairs.append(
+                dict(
+                    universo=universe,
+                    actor_a=a,
+                    actor_b=b,
+                    n_reuniones_a=matrix[a].count(),
+                    n_reuniones_b=matrix[b].count(),
+                    n_compartidas=len(difference),
+                    diferencia_historica=historical[a] - historical[b],
+                    diferencia_medias_reunion=matrix[a].mean() - matrix[b].mean(),
+                    diferencia_compartidas=difference.mean(),
+                )
+            )
+    pd.concat(meetings).to_csv(out / "consejeros_por_reunion.csv", index=False)
+    pd.DataFrame(pairs).to_csv(out / "comparacion_consejeros.csv", index=False)
+
+
 def export_indices(data, out):
     """Misma unidad y etiquetas en ambos universos; solo cambia el filtro."""
     valid = data[data.etiqueta_analisis.isin(LABELS)].copy()
     valid["relevancia_analisis"] = pd.to_numeric(valid.relevancia_analisis)
     if not valid.relevancia_analisis.isin([0, 1]).all():
         raise ValueError("Relevancia fuera de dominio")
+    valid["score_hd_continuo"] = pd.to_numeric(valid.score_hd_continuo)
+    training = valid.usado_en_entrenamiento.astype(str).str.lower()
+    if not training.isin(["true", "false"]).all():
+        raise ValueError("Indicador de entrenamiento inválido")
+    valid["score_externo"] = valid.score_hd_continuo.mask(training.eq("true"))
+    universes = {
+        "todas_las_intervenciones": valid,
+        "intervenciones_relevantes": valid[valid.relevancia_analisis.eq(1)],
+    }
+    export_council_comparisons(universes, out)
     dimensions = {
         "anio": ["anio"],
         "reunion": ["meeting_id", "fecha", "anio"],
@@ -195,13 +248,13 @@ def export_indices(data, out):
     }
     for name, keys in dimensions.items():
         tables = []
-        for universe, rows in [
-            ("todas_las_intervenciones", valid),
-            ("intervenciones_relevantes", valid[valid.relevancia_analisis.eq(1)]),
-        ]:
+        for universe, rows in universes.items():
             table = grouped(rows, keys)
             counts = rows.groupby(keys, dropna=False).agg(
-                n_reuniones=("meeting_id", "nunique"), n_relevantes=("relevancia_analisis", "sum")
+                n_sin_entrenamiento=("score_externo", "count"),
+                score_sin_entrenamiento=("score_externo", "mean"),
+                n_reuniones=("meeting_id", "nunique"),
+                n_relevantes=("relevancia_analisis", "sum"),
             )
             sources = rows.groupby(keys + ["procedencia_etiqueta"]).size().unstack(fill_value=0)
             table = table.join(counts, on=keys).join(sources.add_prefix("n_"), on=keys)

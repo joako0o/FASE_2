@@ -153,6 +153,49 @@ class TestProyectoEsencial(unittest.TestCase):
         self.assertEqual(module.LR["C"], 2.0)
 
 
+    def test_comparaciones_consejo(self):
+        import pandas as pd
+        from scripts.analisis_resultados import OUT
+        meetings = pd.read_csv(OUT/'consejeros_por_reunion.csv')
+        pairs = pd.read_csv(OUT/'comparacion_consejeros.csv')
+        annual = pd.read_csv(OUT/'orientacion_anio.csv')
+        master = pd.read_csv(OUT/'tabla_maestra.csv')
+        for u, group in meetings.groupby('universo'):
+            matrix = group.pivot(index='meeting_id',columns='actor',values='score')
+            for row in group.itertuples():
+                peers = matrix.loc[row.meeting_id].drop(row.actor).dropna()
+                self.assertEqual(len(peers),row.n_pares)
+                self.assertAlmostEqual(row.score_relativo,row.score-peers.mean())
+            comparisons = pairs[pairs.universo.eq(u)]
+            self.assertEqual(len(comparisons),36)
+            self.assertEqual(comparisons.diferencia_compartidas.isna().sum(),10)
+            for row in comparisons.itertuples():
+                common = matrix[[row.actor_a,row.actor_b]].dropna()
+                self.assertEqual(len(common), row.n_compartidas)
+                if common.empty:
+                    self.assertTrue(pd.isna(row.diferencia_compartidas))
+                else:
+                    self.assertAlmostEqual(row.diferencia_compartidas,
+                                           common[row.actor_a].mean()-common[row.actor_b].mean())
+            external = master[~master.usado_en_entrenamiento & master.etiqueta_analisis.ne('no_puedo_decidir')]
+            if u=='intervenciones_relevantes':
+                external = external[external.relevancia_analisis.eq(1)]
+            for row in annual[annual.universo.eq(u)].itertuples():
+                scores = external.loc[external.anio.eq(row.anio),'score_hd_continuo']
+                self.assertEqual(len(scores),row.n_sin_entrenamiento)
+                self.assertAlmostEqual(scores.mean(),row.score_sin_entrenamiento)
+        web = json.loads((self.web/'actores.json').read_text())
+        self.assertEqual(len(web['comparacion_consejeros']),72)
+        self.assertEqual(len(web['consejeros_por_reunion']),len(meetings))
+        for pair in web['comparacion_consejeros']:
+            if not pair['n_compartidas']:
+                self.assertIsNone(pair['diferencia_compartidas'])
+
+    def test_desempate(self):
+        from scripts.modelo_final import vote
+        self.assertEqual(vote(['neutral','dovish','hawkish','neutral','hawkish']), 'hawkish')
+        self.assertEqual(vote(['neutral','dovish','hawkish','neutral','dovish']), 'dovish')
+
     def test_universos(self):
         import pandas as pd
         from scripts.analisis_resultados import OUT, LABELS, export_indices
