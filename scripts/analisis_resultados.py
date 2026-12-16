@@ -212,6 +212,25 @@ def export_indices(data, out):
         pd.concat(tables).to_csv(out / f"orientacion_{name}.csv", index=False)
 
 
+def agreement_type(texts):
+    """Solo fórmulas de votación asociadas a una decisión institucional de TPM."""
+    signals = set()
+    for text in texts:
+        for sentence in re.split(r"[.!?;]\s+", normalize_text(text)):
+            if not re.search(r"\b(?:acordo|acuerda|acuerdo|resolvio|aprobo|adopto|adopta)\b", sentence):
+                continue
+            if not re.search(r"\b(?:tpm|tasa|siguiente acuerdo)\b", sentence):
+                continue
+            if re.search(r"\b(?:por (?:la )?unanimidad|votacion unanime)\b", sentence):
+                signals.add("unanimidad")
+            if re.search(
+                r"\bpor (?:la )?mayoria(?: de (?:sus miembros|los consejeros|votos)|(?=,|$| (?:acordo|adopta|mantener|subir|bajar)\b))",
+                sentence,
+            ):
+                signals.add("mayoria")
+    return next(iter(signals)) if len(signals) == 1 else "no_indicado"
+
+
 def export_votes(valid, out):
     """Extraer decisiones y conservar por separado los valores derivados."""
     valid = valid.copy()
@@ -243,13 +262,6 @@ def export_votes(valid, out):
                 "acuerdo_magnitud_pb": extracted["magnitud_pb"],
                 "acuerdo_tpm_objetivo": extracted["tpm_objetivo"],
                 "acuerdo_sesgo": extracted["sesgo"],
-                "acuerdo_tipo_textual": "unanimidad"
-                if "por unanimidad" in normalized
-                else (
-                    "mayoria"
-                    if "por la mayoria" in normalized or "por mayoria" in normalized
-                    else "no_indicado"
-                ),
                 "acuerdo_intervencion_id": row.intervencion_id,
                 "acuerdo_orden_habla": row.orden_habla,
                 "acuerdo_subindice": row.subindice,
@@ -265,17 +277,12 @@ def export_votes(valid, out):
         .head(1)
         .drop(columns="prioridad")
     )
-    meeting_institutional_text = institutional.groupby("meeting_id").texto.apply(
-        lambda values: normalize_text(" ".join(values))
+    types = institutional.groupby("meeting_id").texto.apply(agreement_type)
+    agreements.insert(
+        agreements.columns.get_loc("acuerdo_intervencion_id"),
+        "acuerdo_tipo_textual",
+        agreements.meeting_id.map(types),
     )
-    agreement_type = meeting_institutional_text.map(
-        lambda text: (
-            "unanimidad"
-            if "unanimidad" in text or "unanime" in text
-            else ("mayoria" if "mayoria" in text else "no_indicado")
-        )
-    )
-    agreements["acuerdo_tipo_textual"] = agreements.meeting_id.map(agreement_type)
     agreements = agreements.sort_values("fecha")
     agreements["acuerdo_tpm_previa"] = agreements.acuerdo_tpm_objetivo.shift(1)
     delta_pb = agreements.acuerdo_tpm_objetivo.diff().abs() * 100

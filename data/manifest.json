@@ -7,7 +7,7 @@
   ],
   "commit_historico_pre_condensacion": "7aa63cc",
   "sha256": {
-    "README.md": "fcba928cac3d381dcb86cb602c399ac4bdbbb55d88c6698ac6f331415cc0216d",
+    "README.md": "b4503d6cfeb3f5764b2f70d70ba0d8b78d7e41dc5e825a93c9a221bafde4a3ff",
     "requirements.txt": "1f434dbc7b26cd8ba04295593753f98a6e1fc4808f624d3f04b46e411d2b8862",
     "scripts/modelo_final.py": "8a76abb1a9bdf262ee0d13ac6b9c7d196eee3b537058959174d3100f1c426db9",
     "data/analisis_factorial.json": "5a31991659b4af8664222b7ebb023741c3cad68239d51f7e4441ebbc03c8fa44",
@@ -18,14 +18,14 @@
     "data/evaluacion_ciega_gold.csv": "7bed0b10c13d94e3b54d85f3f6ab7c6da6686c0e2fb9212ebd88efad1879b9d4",
     "data/predicciones_evaluacion_ciega.csv": "919b3d0b1b4b5a79f8e492c0889989ae7ed0a8d6c7ac0148c9fcce98f556d0db",
     "data/resultados_evaluacion_ciega.json": "1aadd083a4c411de021a0160251c06c13c9fa79ca1e576658c60c13b21784f55",
-    "scripts/analisis_resultados.py": "49fd785e76608cfa8d43707718c140c93d8c03a272ebda65ddbc7768d5065369",
+    "scripts/analisis_resultados.py": "489f334aee96496730de2d39cb56f723c24be90996993d29d3f74e779099f7c2",
     "data/README.md": "1344456eb5544092d51efd1ef86a2ca53bdbe321d8be2f308ae6574642b9a9a7",
     "data/actores_metadata.csv": "e4c57ff710983ce4f2416289ad788a6ce404c7ac6033ed54d8a472f93f5f34bf",
     "data/revision_votos_actores.csv": "99129ef26144683c1fb4a728160fac46f3517679e6e0c791db5ae1e5c4a80f8f",
-    "scripts/preparar_datos_web.py": "1d53126240a0747f2b654a977a73f9b0aa4b28242e02a3644f429df1a52acdcd",
+    "scripts/preparar_datos_web.py": "515f7fd023fc2a0755a0fd5e58de75e286a23263f57b97d6ad17727d6f9c3748",
     "docs/CODEBOOK.md": "c41cebf74ea73e57c48fae2c8606e5b555dc17ff1c65608fcf17d362dbbc39cf",
     "docs/METODOLOGIA_Y_BENCHMARK.md": "2cbe646434ed01913e7f29351dc10e406619c37b3241e16d89d995955ec505fe",
-    "docs/RESULTADOS_LIMITACIONES.md": "d27d73ddd72d1259a8a9143fe07040170e647560f4be827f7a251a5bc1448c47"
+    "docs/RESULTADOS_LIMITACIONES.md": "9c8c9a0fcf48b4cd13f7c1c4d91d0c193f6180b08280ca7a0e2df6bac86e100a"
   },
   "verificaciones": {
     "predicciones_ciegas_reproducidas_por_modelo_final": "300/300 en cada uno de los cinco miembros y voto final",

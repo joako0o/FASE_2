@@ -192,29 +192,53 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
     )
 
     # Catálogo de actores y perfiles disponibles.
-    actor_index = pd.read_csv(ANALYSIS / "indices_por_tipo_y_actor.csv", keep_default_na=False)
-    actor_topics = pd.read_csv(ANALYSIS / "topicos_modelo_por_actor.csv").query("ranking <= 5")
+    actor_index = pd.read_csv(ANALYSIS / "indices_por_tipo_y_actor.csv")
+    profile_keys = ["actor", "tipo_actor"]
+    people = {name: i for i, name in enumerate(sorted(actor_index.actor.unique()), 1)}
+    topic_groups = assignments.groupby(profile_keys)[TOPIC_IDS]
+    means, totals = topic_groups.mean(), topic_groups.sum()
+    dominant = assignments.groupby(profile_keys).topico_modelo_1.value_counts().to_dict()
     actor_words = pd.read_csv(ANALYSIS / "vocabulario_distintivo_por_actor.csv").query("ranking <= 10")
     radar = pd.read_csv(ANALYSIS / "radar_tematico_actores.csv")
     actor_year = pd.read_csv(ANALYSIS / "indices_actor_por_anio.csv")
     actors = []
     for actor_number, row in enumerate(actor_index.to_dict("records"), 1):
         actor = row["actor"]
+        role = row["tipo_actor"]
+        key = (actor, role)
+
+        def profile(frame):
+            return frame[frame.actor.eq(actor) & frame.tipo_actor.eq(role)]
+
+        top = means.loc[key].sort_values(ascending=False, kind="stable").head(5)
         actors.append(
             {
                 "actor_id": actor_number,
+                "perfil_id": actor_number,
+                "persona_id": people[actor],
+                "alcance_vocabulario": "persona_todas_las_funciones",
                 **{key: scalar(value) for key, value in row.items()},
-                "topicos_principales": records(
-                    actor_topics[actor_topics.actor.eq(actor)].sort_values("ranking")
-                ),
+                "topicos_principales": [
+                    dict(
+                        actor=actor,
+                        tipo_actor=role,
+                        topico_modelo=topic,
+                        peso_medio=float(weight),
+                        peso_total=float(totals.at[key, topic]),
+                        n_dominante=dominant.get((*key, topic), 0),
+                        ranking=rank,
+                    )
+                    for rank, (topic, weight) in enumerate(top.items(), 1)
+                    if weight > 0
+                ],
                 "vocabulario_distintivo": records(
                     actor_words[actor_words.actor.eq(actor)].sort_values("ranking")
                 ),
-                "radar": records(radar[radar.actor.eq(actor)].sort_values("eje_radar")),
-                "serie_anual": records(actor_year[actor_year.actor.eq(actor)].sort_values("anio")),
+                "radar": records(profile(radar).sort_values("eje_radar")),
+                "serie_anual": records(profile(actor_year).sort_values("anio")),
             }
         )
-    actor_ids = {row["actor"]: row["actor_id"] for row in actors}
+    actor_ids = {(row["actor"], row["tipo_actor"]): row["actor_id"] for row in actors}
     write_json(
         out / "actores.json",
         {
@@ -333,7 +357,9 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
                         "id": row["intervencion_id"],
                         "orden": scalar(row["orden_habla"]),
                         "subindice": scalar(row["subindice"]),
-                        "actor_id": actor_ids[row["actor"]],
+                        "actor_id": actor_ids[row["actor"], row["tipo_actor"]],
+                        "perfil_id": actor_ids[row["actor"], row["tipo_actor"]],
+                        "persona_id": people[row["actor"]],
                         "actor": row["actor"],
                         "cargo": row["cargo"],
                         "tipo_actor": row["tipo_actor"],
@@ -433,7 +459,7 @@ Paquete generado por `scripts/preparar_datos_web.py`. No editar los JSON manualm
 - `series_generales.json`: `orientacion_anual` (todas), `orientacion_por_universo` (todas y relevantes), tópicos y decisiones por año.
 - `topicos.json`: 14 componentes auditados y cruce blando con H/D/N.
 - `estructura_actas.json`: distribución por quintil documental.
-- `actores.json`: perfiles, radar, tópicos, léxico y serie anual.
+- `actores.json`: 62 perfiles para 55 personas. `actor_id` es alias de `perfil_id` (persona y función); `persona_id` agrupa funciones. Radar, tópicos y serie son del perfil; el léxico abarca todas las funciones de la persona.
 - `reuniones.json`: 132 fichas agregadas, acuerdos, dispersión y votos trazables.
 - `actas/index.json`: selector de reuniones.
 - `actas/2005.json` … `actas/2015.json`: intervenciones para carga diferida.

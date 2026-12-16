@@ -238,6 +238,55 @@ class TestProyectoEsencial(unittest.TestCase):
             for field in ['magnitud','tpm_objetivo','decision_completa']:
                 self.assertEqual(web[key]['coincide_'+field], 'no')
 
+    def test_perfiles_por_funcion(self):
+        from collections import Counter
+        profiles = json.loads((self.web/'actores.json').read_text())['actores']
+        lookup = {r['perfil_id']: r for r in profiles}
+        self.assertEqual(len(lookup), 62)
+        self.assertEqual(len({r['persona_id'] for r in profiles}), 55)
+        self.assertEqual(len({(r['actor'], r['tipo_actor']) for r in profiles}), 62)
+        counts = Counter()
+        for path in (self.web/'actas').glob('20??.json'):
+            for meeting in json.loads(path.read_text())['reuniones']:
+                for row in meeting['intervenciones']:
+                    profile = lookup[row['perfil_id']]
+                    for key in ('persona_id','actor_id','actor','tipo_actor'):
+                        self.assertEqual(row[key],profile[key])
+                    if row['orientacion'] != 'ND':
+                        counts[row['perfil_id']] += 1
+        self.assertEqual(sum(counts.values()),9724)
+        for r in profiles:
+            self.assertEqual(counts[r['perfil_id']],r['n_intervenciones'])
+            self.assertEqual(sum(y['n_intervenciones'] for y in r['serie_anual']),r['n_intervenciones'])
+            self.assertEqual(len(r['radar']),6)
+            self.assertEqual(len({x['eje_radar'] for x in r['radar']}),6)
+            for item in r['serie_anual']+r['radar']+r['topicos_principales']:
+                self.assertEqual(item['tipo_actor'],r['tipo_actor'])
+            if r['n_hawkish'] + r['n_dovish']:
+                self.assertIsInstance(r['balance_direccional'],(int,float))
+            else:
+                self.assertIsNone(r['balance_direccional'])
+
+    def test_modalidad_acuerdo(self):
+        from collections import Counter
+        from scripts.analisis_resultados import agreement_type
+        vote = 'El Consejo acordó por mayoría mantener la TPM.'
+        unanimous = 'Por votación unánime, el Consejo acuerda bajar la tasa.'
+        self.assertEqual(agreement_type([vote]), 'mayoria')
+        self.assertEqual(agreement_type([unanimous]), 'unanimidad')
+        self.assertEqual(agreement_type([vote, unanimous]), 'no_indicado')
+        self.assertEqual(agreement_type(['El Consejo acordó mantener la TPM. La mayoría de los precios subió.']), 'no_indicado')
+        self.assertEqual(agreement_type(['El Consejo aprobó por unanimidad el presupuesto.']), 'no_indicado')
+        meetings = json.loads((self.web/'reuniones.json').read_text())['reuniones']
+        self.assertEqual(Counter(m['acuerdo_tipo_textual'] for m in meetings),
+                         {'mayoria':1, 'unanimidad':82, 'no_indicado':49})
+        for m in meetings:
+            if m['acuerdo_tipo_textual']=='mayoria':
+                self.assertEqual(m['meeting_id'],'RPM-2006-01-12')
+            for v in m['votos']:
+                if v['fuente_voto_final']=='inferido_de_unanimidad_textual':
+                    self.assertEqual(m['acuerdo_tipo_textual'],'unanimidad')
+
     def test_temas_y_web(self):
         web = self.web
         series = json.loads((web/'series_generales.json').read_text())['orientacion_por_universo']

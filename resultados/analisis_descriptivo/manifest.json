@@ -5,13 +5,13 @@
     "data/entrenamiento_wc600.csv": "573bea960318d4e1a58cb92f69f93708385ac0166570c2be7cada01f2063d0a2",
     "data/evaluacion_ciega_gold.csv": "7bed0b10c13d94e3b54d85f3f6ab7c6da6686c0e2fb9212ebd88efad1879b9d4",
     "data/revision_votos_actores.csv": "99129ef26144683c1fb4a728160fac46f3517679e6e0c791db5ae1e5c4a80f8f",
-    "scripts/analisis_resultados.py": "49fd785e76608cfa8d43707718c140c93d8c03a272ebda65ddbc7768d5065369"
+    "scripts/analisis_resultados.py": "489f334aee96496730de2d39cb56f723c24be90996993d29d3f74e779099f7c2"
   },
   "sha256_salidas": {
-    "acuerdo_consejo_por_reunion.csv": "4290a85e92a235f3ac2e07ad588d60c6fb85d1895a5df5851fb43e08957358f9",
+    "acuerdo_consejo_por_reunion.csv": "3b751c8365f3efc9f84126cbae6a287d244ad12dfd3fb05aeba7cc07e64f72a1",
     "asignacion_topicos_modelo_nmf.csv": "cde2b9922b2a5d9ee1a67f3b3f0876abf8503ba827720ae327332cfb5f0afeec",
     "auditoria_nombres_topicos_nmf.csv": "5adfc949523de56aa7a569b5d988332aa7105645bbcf911ecf67c9e0049166d5",
-    "base_votos_acta_actor.csv": "7d601938e65c155ef88e974b823dfad1c2ca48e6469741a89b0bfdd1b333ba4d",
+    "base_votos_acta_actor.csv": "b0c1fbb62b5aa45340da5cfdd2d65bc86c3290f7a9398e2aca0205e04c1c34a1",
     "evolucion_topicos_modelo_anual.csv": "d36b93e38be2d23ea60be1e2308719d572c5766f5a15a93dff86a08d49636ab9",
     "evolucion_topicos_modelo_metodo.json": "a37664e715325d4788c88be987ae5fa9e2f7c550084a680d1a4a2938bdaad361",
     "evolucion_topicos_modelo_por_reunion.csv": "fc2a08b4050b2b700f4f48de09bcdbd973ce60703b0a57943156e27f4b33099f",
