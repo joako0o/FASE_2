@@ -195,6 +195,26 @@ class TestProyectoEsencial(unittest.TestCase):
                 self.assertGreater(pair['error_estandar_ef_cr0_reunion'], 0)
                 self.assertLess(pair['compartidas_boot_p025'],pair['compartidas_boot_p975'])
 
+    def test_escala_radar_publicada(self):
+        import pandas as pd
+        from scripts.analisis_resultados import OUT
+        radar = pd.read_csv(OUT / 'radar_tematico_actores.csv')
+        score = 'puntaje_fifa_percentil_0_100'
+        eligible = radar.muestra_apta_radar
+        self.assertTrue(radar.loc[~eligible, score].isna().all())
+        self.assertEqual(radar.loc[eligible].shape[0], 54)
+        for _, group in radar.loc[eligible].groupby('eje_radar'):
+            self.assertEqual(group.actor.nunique(), 9)
+            shares = group.proporcion_seis_ejes
+            for row in group.itertuples():
+                below = shares.lt(row.proporcion_seis_ejes).sum()
+                tied = shares.eq(row.proporcion_seis_ejes).sum() - 1
+                self.assertAlmostEqual(getattr(row, score), 12.5 * (below + tied / 2))
+                self.assertAlmostEqual(row.indice_especializacion_base100,
+                                       100 * row.proporcion_seis_ejes / row.proporcion_corpus)
+        meta = json.loads((self.web / 'metodologia.json').read_text())
+        self.assertTrue(any('12,5 puntos gráficos' in msg for msg in meta['advertencias']))
+
     def test_contraste_nmf(self):
         import pandas as pd
         from scripts.analisis_resultados import OUT

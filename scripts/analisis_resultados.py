@@ -1484,9 +1484,9 @@ def run(out=OUT, overwrite=False):
                 "promediar por actor",
                 "renormalizar entre seis ejes",
                 "dividir por proporción corpus (base 100)",
-                "convertir a percentil 0-100 entre actores elegibles",
+                "reescalar el rango medio entre elegibles: 100 × (rango − 1)/(n − 1)",
             ],
-            "advertencia": "Un valor alto indica énfasis relativo. No mide competencia, influencia ni desempeño.",
+            "advertencia": "Entre nueve consejeros sin empates, un puesto equivale a 12,5 puntos gráficos, no porcentuales. Un valor alto indica énfasis relativo. No mide competencia, influencia ni desempeño.",
         },
     )
     save_json(

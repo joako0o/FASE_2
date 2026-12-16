@@ -166,3 +166,18 @@ La presencia del bigrama no prueba que el tema sea autónomo ni que conserve su 
 Con K=14 se cruzaron solver CD o MU y penalización L2 de ambos factores (0 o 0,00005), misma inicialización NNDSVDa y semilla. MU sin penalización aproxima la variante euclídea de [Lee y Seung, Algorithms for Non-negative Matrix Factorization](https://proceedings.neurips.cc/paper/2000/hash/f9d1152547c0bde01830b7e8bd60024c-Abstract.html), no su implementación literal. Frente a CD regularizado alcanza coseno medio 0,9968 y mínimo 0,9797; el error baja de 233,190 a 233,152. No se deduce equivalencia de pesos individuales ni superioridad por contar iteraciones con distintas reglas de parada.
 
 En un cálculo adicional sobre los mismos 45 pares por componente del ajuste de referencia, sumar 10⁻¹² a la probabilidad conjunta en ambos logaritmos (convención de Gensim) cambia NPMI de 0,30418 a 0,32026. En K=13 pasa de 0,31052 a 0,32784 y en K=15 de 0,30650 a 0,32151. No cambia el orden entre esos tres. Es un contraste de fórmula, no una ejecución del pipeline de Gensim ni de c_v.
+
+### Impacto de K sobre los perfiles y las series
+
+Se conservó K=14. Para comprobar si cambiar a K=15 alteraba las conclusiones, se ajustaron ambos modelos CD regularizados sobre la misma matriz completa de segmentos, con los parámetros de `compare_nmf`. Se proyectaron las 9.724 intervenciones H/D/N (incluidas irrelevantes) mediante `transform`, normalizando cada fila por su masa total y manteniendo en cero las filas sin masa. Al ordenar K=14 por prevalencia media, la mayor diferencia absoluta frente a los 136.136 pesos publicados fue 5,58 × 10⁻¹⁴ o menor.
+
+Se emparejaron 14 componentes maximizando la suma de cosenos entre filas de H (mínimo alineado: 0,9440). Se conservaron los conjuntos de componentes de `radar_tematico_metodo.json`; el tema adicional de K=15, encabezado por «mantener» y «tasa», no se asignó a ningún eje. Se sumó la masa de cada eje por consejero en esa función o por año para el conjunto del corpus y se dividió por la masa de los seis ejes del grupo. La tabla resume 100 × |proporción K=15 − proporción K=14|, ponderando cada celda por igual.
+
+| Composición | Celdas | Media (pp) | Máximo (pp) | Cambios del eje con mayor proporción |
+|---|---:|---:|---:|---:|
+| 9 consejeros × 6 ejes | 54 | 0,1432 | 0,3838 | 0 de 9 |
+| 11 años × 6 ejes | 66 | 0,1360 | 0,4047 | 0 de 11 |
+
+Ambos máximos corresponden a entorno externo: Manuel Marfán Lewis y 2006, respectivamente. La mayor diferencia individual del eje laboral fue 0,2746 pp. En 8 de las 54 posiciones por eje cambió el rango, siempre en un puesto. Esto respalda mantener la referencia para estas composiciones; no implica equivalencia estadística, estabilidad de cada intervención ni recuperación del tema laboral al retirar reuniones. Este contraste puntual entre K distintos no es el coseno de `contraste_nmf.csv`, que compara cada ajuste con su referencia del mismo K.
+
+**Lectura del radar.** El campo histórico `puntaje_fifa_percentil_0_100` es un rango medio reescalado: 100 × (rango − 1)/(n − 1). Entre nueve miembros sin empates, un puesto vale 12,5 puntos gráficos, no 12,5 puntos porcentuales de composición. Los empates reciben el rango medio. Cero significa la posición más baja sin empate, no ausencia de discurso. Para interpretar magnitudes, consultar `proporcion_seis_ejes`, `indice_especializacion_base100` y `n_intervenciones`. Un índice 100 representa la proporción del corpus, no el máximo de la escala gráfica.

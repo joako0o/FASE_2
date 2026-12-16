@@ -440,7 +440,7 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
             "Las actas son registros institucionales, no transcripciones estenográficas.",
             "H/D/N describe evidencia textual, no identidad política permanente.",
             "Los nombres NMF son glosas auditadas posteriores al modelo.",
-            "El radar mide énfasis relativo, no habilidad.",
+            "El radar mide énfasis relativo, no habilidad. Entre nueve consejeros sin empates, un puesto vale 12,5 puntos gráficos, no porcentuales. Para magnitudes, consultar la proporción, el índice base 100 y el número de intervenciones.",
             "Asociación y secuencia no demuestran influencia ni causalidad.",
         ],
     }
@@ -448,7 +448,7 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
     methodology["advertencias"].extend(
         [
             "Índices históricos: H/D/N incluidas irrelevantes; se mezclan predicciones y etiquetas humanas. El score no está calibrado.",
-            "NMF y léxico incluyen irrelevantes. Radar: composición entre seis ejes, percentiles entre miembros elegibles (mínimo 100 intervenciones).",
+            "NMF y léxico incluyen irrelevantes. Radar: composición entre seis ejes, rangos medios reescalados entre miembros elegibles (mínimo 100 intervenciones).",
             "Votos y acuerdos son proxies exploratorios con extracción, inferencia y valores imputados, no preferencias individuales certificadas.",
         ]
     )
