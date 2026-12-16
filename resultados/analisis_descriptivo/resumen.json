@@ -53,5 +53,11 @@
   "votos_finales_con_magnitud_y_tpm": 648,
   "nota_neutrales": "Se conservan en tono general y cobertura; balance direccional usa solo H/D.",
   "embeddings_generados": false,
-  "razon_embeddings": "No son parte de W+C+600 ni necesarios para NMF, que usa TF-IDF disperso; se reservan para otra hipótesis."
+  "razon_embeddings": "No son parte de W+C+600 ni necesarios para NMF, que usa TF-IDF disperso; se reservan para otra hipótesis.",
+  "relevantes_analizables": 7813,
+  "universo_indices": "todas_las_intervenciones",
+  "votos_consistencia_aritmetica": {
+    "compatible": 643,
+    "sin_datos": 6
+  }
 }

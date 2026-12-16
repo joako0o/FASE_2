@@ -6,16 +6,14 @@ hacienda_gobierno,Felipe Larraín Bascuñán,56.0,11.0,10.0,35.0,0.1964285714285
 hacienda_gobierno,Alberto Arenas de Mesa,21.0,0.0,9.0,12.0,0.0,0.42857142857142855,0.5714285714285714,-0.42857142857142855,-1.0,0.42857142857142855,-0.3103510358317606
 hacienda_gobierno,Rodrigo Cerda Norambuena,20.0,0.0,0.0,20.0,0.0,0.0,1.0,0.0,,0.0,-0.0029935064046011832
 hacienda_gobierno,Rodrigo Valdés Pulido,15.0,0.0,1.0,14.0,0.0,0.06666666666666667,0.9333333333333333,-0.06666666666666667,-1.0,0.06666666666666667,-0.058100291703234025
+hacienda_gobierno,María Olivia Recart Herrera,14.0,0.0,1.0,13.0,0.0,0.07142857142857142,0.9285714285714286,-0.07142857142857142,-1.0,0.07142857142857142,-0.04709662488808887
 hacienda_gobierno,Alejandro Micco,12.0,0.0,8.0,4.0,0.0,0.6666666666666666,0.3333333333333333,-0.6666666666666666,-1.0,0.6666666666666666,-0.47679570757639356
 hacienda_gobierno,Claudio Soto Gamboa,7.0,0.0,0.0,7.0,0.0,0.0,1.0,0.0,,0.0,-0.007437902532289428
-hacienda_gobierno,Miguel Ángel Nacrur Gazali,7.0,0.0,0.0,7.0,0.0,0.0,1.0,0.0,,0.0,-0.022095037721308212
 hacienda_gobierno,Mario Marcel Cullell,5.0,1.0,0.0,4.0,0.2,0.0,0.8,0.2,1.0,0.2,0.18688059674376012
 hacienda_gobierno,Igal Magendzo Weinberger,4.0,0.0,0.0,4.0,0.0,0.0,1.0,0.0,,0.0,-0.0030982889148477967
-hacienda_gobierno,María Olivia Recart Herrera,4.0,0.0,0.0,4.0,0.0,0.0,1.0,0.0,,0.0,0.011907953750768582
 hacienda_gobierno,Julio Dittborn Cordua,2.0,0.0,0.0,2.0,0.0,0.0,1.0,0.0,,0.0,-0.06060935390470922
 hacienda_gobierno,Luis Felipe Céspedes Cifuentes,2.0,0.0,0.0,2.0,0.0,0.0,1.0,0.0,,0.0,0.056093317560173016
-hacienda_gobierno,Juan Pablo Araya Marco,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,,0.0,0.007628994507747393
-hacienda_gobierno,Pablo Mattar Oyarzún,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,,0.0,-0.01269112692478889
+hacienda_gobierno,María Eugenia Wagner Brizzi,1.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,1.0,0.7818076321060273
 hacienda_gobierno,Rodrigo Álvarez Zenteno,1.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,1.0,0.7240176486851024
 miembro_consejo,José De Gregorio Rebeco,1047.0,59.0,17.0,971.0,0.05635148042024833,0.01623686723973257,0.9274116523400191,0.04011461318051576,0.5526315789473685,0.0725883476599809,0.03709414236342008
 miembro_consejo,Rodrigo Vergara Montes,1026.0,18.0,48.0,960.0,0.017543859649122806,0.04678362573099415,0.935672514619883,-0.029239766081871343,-0.45454545454545453,0.06432748538011696,-0.029950156354774615
@@ -48,8 +46,8 @@ staff_tecnico,Miguel Ricaurte Bermúdez,21.0,0.0,0.0,21.0,0.0,0.0,1.0,0.0,,0.0,-
 staff_tecnico,Claudio Raddatz Kiefer,20.0,0.0,5.0,15.0,0.0,0.25,0.75,-0.25,-1.0,0.25,-0.14884627629403285
 staff_tecnico,Felipe Jaque,20.0,0.0,0.0,20.0,0.0,0.0,1.0,0.0,,0.0,0.0013785209591416427
 staff_tecnico,Luis Opazo Roco,11.0,0.0,0.0,11.0,0.0,0.0,1.0,0.0,,0.0,-0.0049128377939661036
-staff_tecnico,María Olivia Recart Herrera,10.0,0.0,1.0,9.0,0.0,0.1,0.9,-0.1,-1.0,0.1,-0.07069845634363185
 staff_tecnico,Enrique Orellana Cifuentes,7.0,0.0,0.0,7.0,0.0,0.0,1.0,0.0,,0.0,-0.009515398657283942
+staff_tecnico,Miguel Ángel Nacrur Gazali,7.0,0.0,0.0,7.0,0.0,0.0,1.0,0.0,,0.0,-0.022095037721308212
 staff_tecnico,Camilo Carrasco Alfonso,4.0,2.0,0.0,2.0,0.5,0.0,0.5,0.5,1.0,0.5,0.4341870503000688
 staff_tecnico,Jorge Pérez Etchegaray,3.0,0.0,0.0,3.0,0.0,0.0,1.0,0.0,,0.0,0.0057962991300441165
 staff_tecnico,Leonardo Hernández Tagle,3.0,2.0,0.0,1.0,0.6666666666666666,0.0,0.3333333333333333,0.6666666666666666,1.0,0.6666666666666666,0.3343164521305613
@@ -58,6 +56,7 @@ staff_tecnico,Elías Albagli Iruretagoyena,2.0,0.0,0.0,2.0,0.0,0.0,1.0,0.0,,0.0,
 staff_tecnico,Gloria Peña Tapia,2.0,0.0,0.0,2.0,0.0,0.0,1.0,0.0,,0.0,-0.0018474893891528496
 staff_tecnico,Luis Alberto Álvarez Vallejos,2.0,0.0,0.0,2.0,0.0,0.0,1.0,0.0,,0.0,0.005538191999087085
 staff_tecnico,Ari Aisen,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,,0.0,0.0003224493863385105
-staff_tecnico,María Eugenia Wagner Brizzi,1.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,1.0,0.7818076321060273
+staff_tecnico,Juan Pablo Araya Marco,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,,0.0,0.007628994507747393
+staff_tecnico,Pablo Mattar Oyarzún,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,,0.0,-0.01269112692478889
 staff_tecnico,Pablo Pincheira Brown,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,,0.0,0.019587202869322983
 staff_tecnico,Rodrigo Alfaro,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,,0.0,-0.008713876801257587

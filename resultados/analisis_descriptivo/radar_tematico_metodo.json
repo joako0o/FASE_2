@@ -1,5 +1,5 @@
 {
-  "objetivo": "Tarjeta tipo FIFA de énfasis temático relativo, no habilidad ni calidad",
+  "objetivo": "Perfil de énfasis temático relativo, no habilidad ni calidad",
   "ejes_componentes_nmf": {
     "actividad_demanda_ciclo": [
       "tema_nmf_01"
@@ -22,7 +22,7 @@
       "tema_nmf_12"
     ]
   },
-  "alternativa_k6_evaluada": "radar_nmf_k6_prueba.csv; descartada como principal porque mezcla tres ejes económicos con estructura/decisión y tiene concentración excesiva",
+  "alternativa_k6_evaluada": "segmentacion_nmf_k6_topicos.csv; descartada como principal porque mezcla tres ejes económicos con estructura/decisión y tiene concentración excesiva",
   "componentes_excluidos": [
     "tema_nmf_04",
     "tema_nmf_05",
@@ -38,7 +38,7 @@
     "promediar por actor",
     "renormalizar entre seis ejes",
     "dividir por proporción corpus (base 100)",
-    "convertir a percentil 0-100 entre actores elegibles"
+    "reescalar el rango medio entre elegibles: 100 × (rango − 1)/(n − 1)"
   ],
-  "advertencia": "Un valor alto indica énfasis relativo. No mide competencia, influencia ni desempeño."
+  "advertencia": "Entre nueve consejeros sin empates, un puesto equivale a 12,5 puntos gráficos, no porcentuales. Un valor alto indica énfasis relativo. No mide competencia, influencia ni desempeño."
 }
