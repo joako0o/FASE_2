@@ -7,7 +7,7 @@
   ],
   "commit_historico_pre_condensacion": "7aa63cc",
   "sha256": {
-    "README.md": "c5070cc4deb6ee34e14568dc4a39d607d70b4290225cfeedd02b1eb04a6a8f94",
+    "README.md": "84e4837ef1aa3858c2f13a94f3cc63c60617d1120214644e1f71585fa7f0863d",
     "requirements.txt": "1f434dbc7b26cd8ba04295593753f98a6e1fc4808f624d3f04b46e411d2b8862",
     "scripts/modelo_final.py": "292c98a6a173301a86ffd98cff46c27d71558c31924717c5dd21ba00792b70e8",
     "data/analisis_factorial.json": "5a31991659b4af8664222b7ebb023741c3cad68239d51f7e4441ebbc03c8fa44",

@@ -2,7 +2,46 @@
 
 Análisis de **9.725 intervenciones en 132 reuniones (2005–2015)** del Banco Central de Chile. El proyecto clasifica la orientación monetaria del texto registrado en las actas, describe su evolución y compara el énfasis temático de los participantes.
 
-[Origen de las fórmulas, adaptaciones y límites](docs/METODOLOGIA_Y_BENCHMARK.md#procedencia-de-las-formulas).
+**[Resultados](#resultados-y-alcance) · [Cómo se construye](#cómo-se-construye) · [Paso a paso](#uso) · [Tablas](#tablas-descriptivas) · [Fórmulas](#fórmulas-y-procedimiento-de-cálculo) · [Documentación](#documentación)**
+
+¿Solo quieres explorar los resultados? No necesitas instalar Python. Empieza por la [orientación anual](resultados/analisis_descriptivo/orientacion_anio.csv), la [comparación entre consejeros](resultados/analisis_descriptivo/comparacion_consejeros.csv) o los [14 tópicos y sus términos](resultados/analisis_descriptivo/topicos_modelo_nmf.csv).
+
+## Cómo se construye
+
+El punto de partida es el [corpus ya segmentado](data/corpus_bcch_2005_2015.csv), no los PDF de las actas. El proyecto responde dos preguntas distintas: **qué postura expresa cada intervención** y **de qué temas se habla**. La clasificación de postura es supervisada; el modelo temático descubre patrones del texto sin usar las etiquetas humanas de temas.
+
+```mermaid
+flowchart TD
+    C["Corpus · 132 reuniones · 9.725 intervenciones"] --> P
+    E["Entrenamiento · 1.596 etiquetas"] -->|ajuste previo| M["5 modelos W+C+600 guardados"]
+    M --> P["1 · modelo_final.py<br/>Relevancia → postura → voto"]
+    P --> F["Clasificación publicada · 9.725 predicciones"]
+    F --> A["2 · analisis_resultados.py<br/>Unión por intervencion_id"]
+    C --> A
+    E --> A
+    G["Evaluación humana · 300 casos"] --> A
+    A --> T["Tabla maestra · 9.725 filas con procedencia"]
+    T --> I["Orientación y consejeros<br/>9.724 analizables · 7.813 relevantes"]
+    T --> N["Texto de las 9.724 analizables<br/>NMF K=14 → 6 ejes y radar"]
+    A --> V["Acuerdos y votos reconstruidos"]
+    R["Revisión de votos"] --> V
+    I --> W["3 · preparar_datos_web.py"]
+    N --> W
+    V --> W
+    T --> W
+    C --> W
+    W --> J["datos_web/ · JSON para el frontend"]
+```
+
+**Cómo seguir una intervención.** Busca su `intervencion_id` en el corpus para leer el texto, en la [clasificación](resultados/clasificacion_wc600_9725.csv) para consultar `prediccion_v3` y en la [tabla maestra](resultados/analisis_descriptivo/tabla_maestra.csv) para ver `etiqueta_analisis` y `procedencia_etiqueta`. La predicción del modelo y la etiqueta usada para contar pueden diferir.
+
+| Fuente de la postura analizada | Filas | Tratamiento |
+|---|---:|---|
+| Entrenamiento | 1.596 | Se usa la etiqueta humana validada. |
+| Evaluación (gold) | 300 | 299 etiquetas evaluables y una no decidible. El gold no entrena el modelo. |
+| Resto del corpus | 7.829 | Se usa la predicción de W+C+600. |
+
+La fila no decidible permanece en la tabla maestra, pero no se cuenta como neutral. De ahí salen las **9.724** filas con postura H (restrictiva), D (expansiva) o N (neutral). Las **7.813** relevantes son un subconjunto, no un segundo corpus. Para interpretar estas categorías, consulta el [manual de etiquetado](docs/CODEBOOK.md).
 
 ## Resultados y alcance
 
@@ -31,11 +70,12 @@ Cada intervención pesa igual. Los conteos separan entrenamiento, gold y predicc
 
 ```text
 ├── README.md                          Guía principal, arquitectura y fórmulas
-├── requirements.txt                   Dependencias mínimas reproducibles
+├── requirements.txt                   Versiones fijadas de las dependencias
 ├── data/
 │   ├── corpus_bcch_2005_2015.csv       Fuente canónica única del texto del corpus
 │   ├── entrenamiento_wc600.csv         Entrenamiento final (1.596 filas)
 │   ├── evaluacion_ciega_gold.csv       Gold estándar ciego (300 filas)
+│   ├── revision_votos_actores.csv     Revisión asistida de votos
 │   ├── predicciones_evaluacion_ciega.csv
 │   ├── resultados_evaluacion_ciega.json
 │   ├── analisis_factorial.json
@@ -58,19 +98,52 @@ Cada intervención pesa igual. Los conteos separan entrenamiento, gold y predicc
 
 ## Uso
 
-`verificar` comprueba los hashes declarados de los insumos, los cinco modelos, la clasificación y las fuentes y salidas descriptivas. Las pruebas comprueban además las relaciones entre tablas y generan la web en un directorio temporal.
+Las predicciones y tablas ya están publicadas. **Para comprobar la entrega basta con los pasos 1 y 2.** Los demás son opcionales. Ejecuta los comandos desde la raíz del repositorio con Python 3.11 y una terminal de Linux o macOS. En Windows usa `.venv\Scripts\python.exe` en lugar de `.venv/bin/python`.
 
-Python 3.11 recomendado:
+### 1. Preparar el entorno
 
 ```bash
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+### 2. Verificar los archivos y ejecutar las pruebas
+
+```bash
 .venv/bin/python scripts/modelo_final.py verificar
-.venv/bin/python scripts/preparar_datos_web.py --sobrescribir
 .venv/bin/python -m unittest discover -s tests
 ```
 
-Las tablas analíticas se incluyen listas para usar. Para reconstruirlas desde la clasificación publicada, ejecute `python scripts/analisis_resultados.py --sobrescribir` antes de generar la web. Esta operación reajusta NMF y reemplaza los agregados. Para predecir sin reentrenar: `python scripts/modelo_final.py predecir data/corpus_bcch_2005_2015.csv predicciones_corpus.csv --cargar-modelos modelos/wc600`.
+Espera `"estado": "íntegro"` y `OK`. El primer comando comprueba los hashes declarados de los insumos, modelos, clasificación y análisis. Las pruebas contrastan las tablas y generan los JSON web en un directorio temporal. Si falla la integridad, revisa los archivos señalados antes de reconstruir nada.
+
+### 3. Generar los datos web a partir de las tablas publicadas
+
+```bash
+.venv/bin/python scripts/preparar_datos_web.py --sobrescribir
+```
+
+Actualiza los archivos generados en `datos_web/`. Para conservar una exportación existente, usa `--salida ruta_nueva` en vez de `--sobrescribir`. El resultado es un [paquete de datos](datos_web/README.md), no un servidor ni una página web.
+
+### 4. Repetir la predicción sin reentrenar
+
+```bash
+.venv/bin/python scripts/modelo_final.py predecir data/corpus_bcch_2005_2015.csv predicciones_corpus.csv --cargar-modelos modelos/wc600
+```
+
+Elige una ruta de salida que no exista. El CSV nuevo conserva las columnas de entrada, incluido el texto; para contrastarlo con la publicación compara `prediccion_v3` por `intervencion_id`, no el hash de ambos CSV. **Este archivo no reemplaza la clasificación publicada ni alimenta automáticamente el paso 5.**
+
+### 5. Reconstruir el análisis desde la clasificación publicada
+
+> **Esta operación reemplaza tablas versionadas.** Hazla en una copia limpia si quieres comparar resultados. No requiere ejecutar el paso 4.
+
+```bash
+.venv/bin/python scripts/analisis_resultados.py --sobrescribir
+.venv/bin/python scripts/preparar_datos_web.py --sobrescribir
+.venv/bin/python scripts/modelo_final.py verificar
+.venv/bin/python -m unittest discover -s tests
+```
+
+El análisis lee `resultados/clasificacion_wc600_9725.csv`, reajusta NMF, ejecuta los contrastes y actualiza las tablas y su manifiesto. Por eso se vuelve a generar el paquete web **después** del análisis. Verificar el nuevo manifiesto comprueba integridad interna, no igualdad con la entrega anterior; para eso compara las salidas con la copia original.
 
 ## Clasificación completa disponible
 
@@ -105,8 +178,6 @@ De 649 pares, 632 coinciden en los tres campos, 11 difieren y 6 no permiten la c
 - `acuerdo_consejo_por_reunion.csv`: acción, magnitud, TPM objetivo, unanimidad/mayoría y texto fuente del acuerdo institucional para las 132 reuniones;
 - `base_votos_acta_actor.csv`: base larga reunión–consejero que une cada voto individual con el acuerdo del Consejo y conserva texto, procedencia e inferencias separadas;
 
-### Lectura rápida de resultados
-
 ### Comparar consejeros en el mismo contexto
 
 [Consejeros por reunión](resultados/analisis_descriptivo/consejeros_por_reunion.csv) presenta la media del score no calibrado de las intervenciones H/D/N de cada consejero. `score_relativo` resta la media de los demás consejeros con datos en esa misma reunión, dando igual peso a cada persona y excluyendo al propio consejero. `n_pares` indica cuántos contribuyen a esa referencia. Sin pares no se calcula una diferencia.
@@ -116,6 +187,7 @@ De 649 pares, 632 coinciden en los tres campos, 11 difieren y 6 no permiten la c
 - `diferencia_historica`: media por intervención de cada persona durante todo su periodo observado.
 - `diferencia_medias_reunion`: mismo periodo de cada persona, pero cada reunión pesa igual.
 - `diferencia_compartidas`: media de las diferencias en las reuniones con datos de ambos. Si `n_compartidas` es cero, queda vacía, no indica empate.
+- `diferencia_efectos_fijos`: contraste ajustado por reunión. Su error estándar agrupado no es el intervalo bootstrap de la diferencia directa. [Método y límites](docs/METODOLOGIA_Y_BENCHMARK.md#contraste-de-especificaciones-efectos-fijos-y-calibración).
 
 Diez de los 36 pares no comparten reuniones. Entre los 26 restantes, la diferencia histórica y la emparejada tienen signos opuestos en 12 pares del universo completo y 10 del relevante. Cambian tanto la ponderación como los periodos comparados. No es un ranking de preferencias estructurales ni una estimación causal.
 
@@ -371,6 +443,7 @@ La estructura por quintiles describe la posición dentro del acta publicada, no 
 
 ## Documentación
 
+- [Origen de las fórmulas, adaptaciones y límites](docs/METODOLOGIA_Y_BENCHMARK.md#procedencia-de-las-fórmulas)
 - [Criterios de etiquetado](docs/CODEBOOK.md)
 - [Método y comparación de modelos](docs/METODOLOGIA_Y_BENCHMARK.md)
 - [Resultados y límites de interpretación](docs/RESULTADOS_LIMITACIONES.md)
