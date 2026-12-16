@@ -304,6 +304,8 @@ La columna `procedencia_etiqueta` permite distinguir observaciones etiquetadas y
 
 ### 8. Agregación por documento, año, tópico y actor
 
+El cociente de tono coincide con el [código de Shah, Paturi y Chava (2023)](https://github.com/gtfintechlab/fomc-hawkish-dovish/blob/98646987452b326507479cf641571b33814bb73f/code_market_analysis/aggregate_measure.py#L22-L41) para grupos no vacíos. Aquí se cuentan intervenciones, no oraciones.
+
 Sea un grupo con conteos H, D y N y total $T=H+D+N$. Se calculan:
 
 $$
@@ -338,6 +340,8 @@ $$
 $$
 z_j=\frac{\delta_j}{\sqrt{1/(c_{Aj}+\alpha_j)+1/(c_{Bj}+\alpha_j)}}.
 $$
+
+Con las masas alternativas 100 y 10.000 se conservan respectivamente 540 y 527 de los 540 pares actor–término del top 20. Con pseudoconteos empíricos sin reescalar permanecen 330. Las tres columnas `top20_*` indican pertenencia a cada lista alternativa, no estabilidad del orden. Véase la [justificación del prior](docs/METODOLOGIA_Y_BENCHMARK.md#léxico-qué-cambia-respecto-del-método-publicado).
 
 El contraste compara cada actor con el resto. Es una asociación descriptiva, no una regla causal de etiquetado.
 

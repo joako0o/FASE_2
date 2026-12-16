@@ -394,6 +394,35 @@ class TestProyectoEsencial(unittest.TestCase):
         self.assertAlmostEqual(x.log_odds, delta)
         self.assertAlmostEqual(x.z_score, delta/math.sqrt(1/628 + 1/626))
 
+    def test_sensibilidad_prior(self):
+        import math
+        import numpy as np
+        import pandas as pd
+        from scipy.sparse import csr_matrix
+        from scripts.analisis_resultados import log_odds, OUT
+        mask = np.array([True,False])
+        args = (csr_matrix([[3,1,0],[1,1,0]]), mask, ~mask, ['x','y','vacio'], 'a','b')
+        # Con prior empírico (4,2), odds para x: 7/3 frente a 5/3.
+        empirical = log_odds(*args, top=1, prior_mass=None).set_index('ngram')
+        self.assertAlmostEqual(empirical.at['x','log_odds'], math.log(7/5))
+        self.assertNotIn('vacio', empirical.index)
+        with self.assertRaises(ValueError):
+            log_odds(*args, prior_mass=0)
+        vocab = pd.read_csv(OUT/'vocabulario_distintivo_por_actor.csv')
+        flags = vocab[['top20_masa_100','top20_masa_10000','top20_prior_empirico']]
+        self.assertEqual(flags.sum().tolist(), [540,527,330])
+        self.assertEqual(flags.all(axis=1).sum(),330)
+
+    def test_descomposicion_tono(self):
+        import pandas as pd
+        from scripts.analisis_resultados import add_indices
+        for labels in [['hawkish'] + ['neutral']*99, ['dovish','neutral','hawkish','dovish']]:
+            rows = pd.DataFrame({'etiqueta_analisis':labels, 'score_hd_continuo':0.0})
+            result = add_indices(rows)
+            expected = (labels.count('hawkish')-labels.count('dovish'))/len(labels)
+            self.assertAlmostEqual(result.tono_neto_general, expected)
+            self.assertAlmostEqual(result.balance_direccional*result.cobertura_direccional, expected)
+
     def test_temas_y_web(self):
         web = self.web
         series = json.loads((web/'series_generales.json').read_text())['orientacion_por_universo']

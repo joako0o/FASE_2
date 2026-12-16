@@ -11,6 +11,16 @@ Se clasifica cada intervención de las actas del Banco Central de Chile de 2005�
 
 **Alcance de la verificación.** Se inspeccionaron los scripts, los cinco modelos guardados, el código instalado de scikit-learn 1.9.1 y las implementaciones enlazadas de tidylo y Gensim. Estas dos últimas son contrastes independientes, no dependencias ni fuentes probadas del código. Los trabajos originales citados son antecedentes bibliográficos; no se cotejaron todos sus textos íntegros. No se afirma réplica literal ni se atribuyen a los autores las decisiones locales.
 
+### Por qué se conservan estas medidas
+
+**Tono monetario: antecedente verificado en código.** Shah, Paturi y Chava (2023), *Trillion Dollar Words: A New Financial Dataset, Task & Market Analysis*, calculan `(H−D)/total` en [la función publicada con el trabajo, líneas 22–41](https://github.com/gtfintechlab/fomc-hawkish-dovish/blob/98646987452b326507479cf641571b33814bb73f/code_market_analysis/aggregate_measure.py#L22-L41). Coincide el cociente para grupos no vacíos, no el diseño completo. Allí se cuentan oraciones clasificadas del FOMC. Aquí se cuentan intervenciones del BCCh, con etiquetas de distinta procedencia, manteniendo actor y turno. Un fragmento largo no recibe más peso por tener más oraciones. A cambio, dividir un turno puede cambiar el índice. Por ejemplo, un turno H con tres oraciones H y otro D con una D darían 0 por intervención y +0,5 por oración. No se atribuye al artículo el filtro de relevancia ni la validación del corpus chileno.
+
+**Qué indicador responde a qué pregunta.** Para describir todo el registro analizable se usa el tono completo. Para estudiar el contenido clasificado como relevante se restringe el denominador; el resultado depende también de errores de relevancia. Para comparar solo posiciones direccionales se informa balance junto con cobertura, recuentos y reuniones. Un H y 99 N producen balance +1 pero tono y cobertura de 0,01. La descomposición hace visible el efecto de los neutrales y evita elegir el denominador que da la cifra más intensa. Estas medidas tratan H y D simétricamente, no estiman el tamaño en puntos base de una preferencia.
+
+**Elección del estimador individual.** Para contrastar A y B se prefiere la diferencia media en reuniones comunes a la diferencia de sus medias históricas. Si ambos scores contienen un mismo término aditivo de reunión, este se cancela al restarlos. Dar igual peso a cada reunión evita que domine aquella con más fragmentos. No elimina selección de asistentes, roles, asuntos tratados ni shocks que afecten de manera distinta a cada participante. Sin solapamiento no se extrapola. El centrado contra compañeros responde a otra pregunta: posición respecto del grupo presente, no efecto individual permanente.
+
+**Por qué no sustituir automáticamente por la versión histórica.** En NMF el objetivo es obtener ejes no negativos descriptivos, no replicar un optimizador. Regularizar ambos factores limita su crecimiento y penaliza escalas extremas, pero no identifica una solución única. Cambiar de solver exige volver a alinear componentes, auditar ejemplos y reconstruir radares. Para NPMI la presencia binaria evita multiplicar la contribución de una unidad por repeticiones internas; el límite −1 conserva los pares ausentes en lugar de promediar solo asociaciones observadas. Ninguna de estas elecciones demuestra superioridad frente a otras variantes. Se mantienen para comparar dentro del corpus, no para equiparar puntuaciones de implementaciones distintas.
+
 ### Clasificación y evaluación
 
 - **Biblioteca:** [TfidfVectorizer](https://scikit-learn.org/1.9/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html) y `FeatureUnion`. Los dos bloques se normalizan por separado; multiplicar caracteres por 0,5 después de L2 cambia su influencia bajo regularización. No equivale a asignarles el 50 % de la probabilidad. En B el IDF se estima solo con entrenamiento relevante.
@@ -24,7 +34,20 @@ Se clasifica cada intervención de las actas del Banco Central de Chile de 2005�
 
 En [tidylo, `bind_log_odds.R`](https://github.com/juliasilge/tidylo/blob/5b8d9b0dc9edf48873c6db379e62566905e75f5d/R/bind_log_odds.R#L99-L166), el prior empírico predeterminado usa conteos globales. **Aquí no:** se añade uno a cada conteo conjunto y se reescala el vector a masa total 1.000. Si A=(3,1) y B=(1,1), los pseudoconteos son (625,375), no (4,2). La masa fija regula la contracción de términos raros; no se ha demostrado óptima ni invariante al tamaño del corpus.
 
-El vocabulario se define antes del filtro de tópicos humanos; el prior y los totales se calculan después. Los n-gramas de 1 a 4 palabras se solapan y las intervenciones están agrupadas. El `z_score` sirve para ordenar expresiones, **no** para declarar significación, independencia o autoría exclusiva. Se filtran nombres y términos funcionales tras preseleccionar 300 candidatos por actor. No se verificó estabilidad ante otras masas del prior.
+El vocabulario se define antes del filtro de tópicos humanos; el prior y los totales se calculan después. Los n-gramas de 1 a 4 palabras se solapan y las intervenciones están agrupadas. El `z_score` sirve para ordenar expresiones, **no** para declarar significación, independencia o autoría exclusiva. Se filtran nombres y términos funcionales tras preseleccionar 300 candidatos por actor.
+
+**Justificación y contraste del prior.** Una masa fija evita que la fuerza total del prior crezca automáticamente al ampliar el corpus. La proporción posterior de un término en A es una media ponderada de su frecuencia relativa observada y la frecuencia de fondo suavizada, con peso del prior `α₀/(n_A+α₀)`. Por eso se regularizan más los grupos pequeños. El +1 evita pseudoconteos nulos. Esto justifica la familia, no el valor exacto 1.000: se conserva como especificación previa, sin elegirlo retrospectivamente por los resultados.
+
+Se recalcularon las listas manteniendo fijos corpus, vocabulario, contraste actor–resto, varianza aproximada, filtros y tamaño de lista. Se compararon los 20 primeros términos de cada una de 27 personas con la lista inicial. `export_vocabulary` genera tres indicadores por fila de `vocabulario_distintivo_por_actor.csv`:
+
+| Alternativa | Campo de pertenencia al top 20 alternativo | Pares actor–término conservados de 540 | Mínimo / mediana / máximo por persona |
+|---|---|---:|---:|
+| Masa 100, mismo suavizado | `top20_masa_100` | 540 (100 %) | 20 / 20 / 20 |
+| Masa 10.000, mismo suavizado | `top20_masa_10000` | 527 (97,6 %) | 17 / 20 / 20 |
+| Pseudoconteos A+B sin reescalar | `top20_prior_empirico` | 330 (61,1 %) | 1 / 13 / 18 |
+
+La última alternativa toma de tidylo solo la construcción del prior. Excluye características sin conteos después del filtro y mantiene el contraste contra el resto, no las odds globales de tidylo. Cambian masa y suavizado simultáneamente. No es una reproducción completa del paquete ni una prueba del método original de Monroe et al. Se mide pertenencia, no orden, y los resultados no prueban estabilidad ante otras muestras. Solo 330 pares permanecen en las tres alternativas. Para ejemplos menos dependientes del prior se recomienda exigir los tres indicadores verdaderos y revisar el contexto; incluso una frase estable puede reflejar protocolo institucional, no posición monetaria.
+
 
 ### Temas y radar
 
@@ -36,7 +59,7 @@ El vocabulario se define antes del filtro de tópicos humanos; el prior y los to
 
 ### Comparaciones institucionales
 
-**FASE_2:** el tono es la media del código de etiquetas, no del score. Si hay direccionales, tono = cobertura × balance. Sin ellos el tono es cero y el balance indefinido. Los umbrales 10 direccionales, 20 intervenciones sustantivas y 100 intervenciones para elegibilidad son operativos, no umbrales de significación.
+**Adaptación y convenciones locales:** el tono es la media del código de etiquetas, no del score. Si hay direccionales, tono = cobertura × balance. Sin ellos el tono es cero y el balance indefinido. Los umbrales 10 direccionales, 20 intervenciones sustantivas y 100 intervenciones para elegibilidad son operativos, no umbrales de significación.
 
 El centrado por reunión excluye al propio consejero. Con `m>1` participantes equivale a `m/(m−1)` veces la desviación de la media que lo incluye. No es idéntico a restar efectos fijos de reunión, y la escala cambia si cambia `m`. Las diferencias por pares usan scores sin centrar de reuniones comunes; no constituyen un ranking transitivo. La extracción de votos, la prioridad de imputación y la clasificación de cargos son reglas institucionales del proyecto, no procedimientos validados por las referencias estadísticas anteriores.
 
@@ -91,7 +114,7 @@ Los orígenes únicos disponibles son 1.092 referencias base v3, 67 de la amplia
 - ejecución reproducible en CPU;
 - menor costo y dependencia externa que un encoder remoto.
 
-Esto no demuestra que todos los transformers sean inferiores. El benchmark completo y sus decisiones negativas están en `BENCHMARK_MODELOS.md` y `data/benchmark_modelos.json`.
+Esto no demuestra que todos los transformers sean inferiores. El benchmark completo y sus decisiones negativas están en [data/benchmark_modelos.json](../data/benchmark_modelos.json).
 
 ## Artefactos guardados
 

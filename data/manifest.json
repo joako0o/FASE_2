@@ -7,7 +7,7 @@
   ],
   "commit_historico_pre_condensacion": "7aa63cc",
   "sha256": {
-    "README.md": "f8a7d0588c2fac996bca1ea14022104bfd4fc3bbf7f483c16373f19db6caf531",
+    "README.md": "c0f01316e25c4455ff7b3adec3f361ab6578b6c213dc6a818a91731333019f83",
     "requirements.txt": "1f434dbc7b26cd8ba04295593753f98a6e1fc4808f624d3f04b46e411d2b8862",
     "scripts/modelo_final.py": "292c98a6a173301a86ffd98cff46c27d71558c31924717c5dd21ba00792b70e8",
     "data/analisis_factorial.json": "5a31991659b4af8664222b7ebb023741c3cad68239d51f7e4441ebbc03c8fa44",
@@ -18,13 +18,13 @@
     "data/evaluacion_ciega_gold.csv": "7bed0b10c13d94e3b54d85f3f6ab7c6da6686c0e2fb9212ebd88efad1879b9d4",
     "data/predicciones_evaluacion_ciega.csv": "919b3d0b1b4b5a79f8e492c0889989ae7ed0a8d6c7ac0148c9fcce98f556d0db",
     "data/resultados_evaluacion_ciega.json": "1aadd083a4c411de021a0160251c06c13c9fa79ca1e576658c60c13b21784f55",
-    "scripts/analisis_resultados.py": "b5958c32a741cf2aef25f4e08bc4848cd76f9f7ee5001431e9099355fb095b73",
+    "scripts/analisis_resultados.py": "8d1225f222daee0139781058dfd2bb6ad74543d17c86a66953bc90f116bfcbef",
     "data/README.md": "1344456eb5544092d51efd1ef86a2ca53bdbe321d8be2f308ae6574642b9a9a7",
     "data/actores_metadata.csv": "e4c57ff710983ce4f2416289ad788a6ce404c7ac6033ed54d8a472f93f5f34bf",
     "data/revision_votos_actores.csv": "99129ef26144683c1fb4a728160fac46f3517679e6e0c791db5ae1e5c4a80f8f",
-    "scripts/preparar_datos_web.py": "6a7a32c44590645c55366ccf335b237de532347855a4236418dec66d7eeff952",
+    "scripts/preparar_datos_web.py": "2c0a21b9e1e61ec265d659f2b00b271eb1a20347290e138328b5332a26c1b74d",
     "docs/CODEBOOK.md": "c41cebf74ea73e57c48fae2c8606e5b555dc17ff1c65608fcf17d362dbbc39cf",
-    "docs/METODOLOGIA_Y_BENCHMARK.md": "4048111100e3c7a7e18e82d9e0036d773c38f03d3a9f310b015541ead5687cea",
+    "docs/METODOLOGIA_Y_BENCHMARK.md": "e6c502ddcc30e5fa38d4cb7881ef72dfd091924b75b112078bfae5c9c6f45fac",
     "docs/RESULTADOS_LIMITACIONES.md": "9c8c9a0fcf48b4cd13f7c1c4d91d0c193f6180b08280ca7a0e2df6bac86e100a"
   },
   "verificaciones": {

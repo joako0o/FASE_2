@@ -5,7 +5,7 @@
     "data/entrenamiento_wc600.csv": "573bea960318d4e1a58cb92f69f93708385ac0166570c2be7cada01f2063d0a2",
     "data/evaluacion_ciega_gold.csv": "7bed0b10c13d94e3b54d85f3f6ab7c6da6686c0e2fb9212ebd88efad1879b9d4",
     "data/revision_votos_actores.csv": "99129ef26144683c1fb4a728160fac46f3517679e6e0c791db5ae1e5c4a80f8f",
-    "scripts/analisis_resultados.py": "b5958c32a741cf2aef25f4e08bc4848cd76f9f7ee5001431e9099355fb095b73"
+    "scripts/analisis_resultados.py": "8d1225f222daee0139781058dfd2bb6ad74543d17c86a66953bc90f116bfcbef"
   },
   "sha256_salidas": {
     "acuerdo_consejo_por_reunion.csv": "3b751c8365f3efc9f84126cbae6a287d244ad12dfd3fb05aeba7cc07e64f72a1",
@@ -39,7 +39,7 @@
     "topicos_modelo_por_anio.csv": "67cd3286ae85be1fece51e609c23c93133e5121c6d768b7412eca8d8d89055c3",
     "topicos_modelo_por_reunion.csv": "52664dcda4b52dafc36ef693569c0fb6cc2b48dc3a2c4889266596706d19f356",
     "variacion_anual_por_actor.csv": "d83a57b345d25848643b81bcaeca5b115a77b2a3db30e18cb03bbe377664370c",
-    "vocabulario_distintivo_por_actor.csv": "074d337bce841e1b5ea72960741b4408478dd76b8b21909cc150c2145b2b4ef6",
+    "vocabulario_distintivo_por_actor.csv": "5870261d9eff21ff8e03059451490a9f2bc15356ee946ddd8bb7a75a63d307f8",
     "vocabulario_frecuente_por_actor.csv": "115dcb77a803bb4a5ed6383a7ad6a854b674cafe1cd1c04d63a1b599fc9157df",
     "resumen.json": "bae2e815496074d1bf344e73bb0aeb380312c2218d943cd5ded25f2b4005e679",
     "consejeros_por_reunion.csv": "f2eb0db6f3d2dacb351e20afcce3b6a648aa66323cc51f36fa2b5774aafe4fe6",

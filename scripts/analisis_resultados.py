@@ -130,7 +130,9 @@ def action_after(text, anchor_pattern, max_distance=500):
 
 
 def add_indices(group):
-    # [FASE_2] Media del código +1/−1/0 vs. media condicionada a H/D. Sin H/D no hay balance.
+    # [Antecedente] Shah, Paturi y Chava (ACL 2023), aggregate_measure.py:38.
+    # Mismo cociente (H-D)/T; aquí la unidad es intervención, no oración.
+    # Balance y cobertura descomponen el tono. Sin H/D el balance es indefinido.
     counts = group.etiqueta_analisis.value_counts()
     h, d, n = (int(counts.get(x, 0)) for x in LABELS)
     total = h + d + n
@@ -175,7 +177,7 @@ def topic_entropy(weights):
     return np.where(support == 0, np.nan, np.where(support == 1, 0.0, values.clip(0, 1)))
 
 
-def log_odds(matrix, mask_a, mask_b, names, label_a, label_b, top=500):
+def log_odds(matrix, mask_a, mask_b, names, label_a, label_b, top=500, *, prior_mass=1000.0):
     # [Adaptación] Monroe, Colaresi y Quinn (2008), doi:10.1093/pan/mpn018.
     # No es el prior por defecto de tidylo: aquí el fondo es A+B, con +1 por
     # característica y masa fija 1000. Los totales cuentan n-gramas solapados.
@@ -183,8 +185,15 @@ def log_odds(matrix, mask_a, mask_b, names, label_a, label_b, top=500):
     ca = np.asarray(matrix[mask_a].sum(axis=0)).ravel()
     cb = np.asarray(matrix[mask_b].sum(axis=0)).ravel()
     corpus = ca + cb
-    alpha0 = 1000.0
-    alpha = alpha0 * (corpus + 1) / (corpus.sum() + len(corpus))
+    if prior_mass is None:
+        # Contraste con pseudoconteos empíricos de tidylo. Las columnas vacías
+        # tras excluir fórmulas institucionales no tienen soporte para este prior.
+        keep = corpus > 0
+        ca, cb, names, alpha = ca[keep], cb[keep], np.asarray(names)[keep], corpus[keep]
+    else:
+        if not np.isfinite(prior_mass) or prior_mass <= 0:
+            raise ValueError("La masa del prior debe ser positiva y finita")
+        alpha = prior_mass * (corpus + 1) / (corpus.sum() + len(corpus))
     aa, ab = alpha.sum(), alpha.sum()
     delta = np.log((ca + alpha) / (ca.sum() + aa - ca - alpha)) - np.log(
         (cb + alpha) / (cb.sum() + ab - cb - alpha)
@@ -709,6 +718,86 @@ def export_radar(valid, topic_assignment, out):
     return radar_axes, radar_long, corpus_share
 
 
+def export_vocabulary(valid, out):
+    """Léxico por persona; la pertenencia al top 20 no implica significación."""
+    vector = CountVectorizer(strip_accents="unicode", lowercase=True, ngram_range=(1, 4), min_df=5)
+    matrix = vector.fit_transform(valid.texto)
+    names = vector.get_feature_names_out()
+    actor_vocab = []
+    actor_frequency = []
+    # [FASE_2] min_df se aplica antes del filtro temático; los conteos y el prior, después.
+    substantive_mask = ~valid.topico_humano.isin(
+        ["apertura_cierre", "acuerdo_comunicado", "decision_tpm"]
+    ).to_numpy()
+    actors_substantive = valid.actor.to_numpy()[substantive_mask]
+    matrix_substantive = matrix[substantive_mask]
+    for actor, n_actor in pd.Series(actors_substantive).value_counts().items():
+        if n_actor < 20:
+            continue
+        actor_tokens = set(strip_accents_unicode(actor.lower()).split())
+        meaningful = lambda term, own_tokens=actor_tokens: (
+            not any(token in own_tokens for token in term.split())
+            and any(token not in STOP for token in term.split())
+        )
+
+        # Mismo contraste, filtros y tamaño de lista: solo varía el prior.
+        def top_terms(mass):
+            table = log_odds(
+                matrix_substantive,
+                actors_substantive == actor,
+                actors_substantive != actor,
+                names,
+                "actor",
+                "resto",
+                top=300,
+                prior_mass=mass,
+            )
+            return table[table.distintivo_de.eq("actor") & table.ngram.map(meaningful)].head(20)
+
+        contrast = top_terms(1000.0)
+        alternatives = {
+            "top20_masa_100": set(top_terms(100.0).ngram),
+            "top20_masa_10000": set(top_terms(10000.0).ngram),
+            "top20_prior_empirico": set(top_terms(None).ngram),
+        }
+        for rank, (_, term) in enumerate(contrast.iterrows(), 1):
+            actor_vocab.append(
+                {
+                    "actor": actor,
+                    "n_intervenciones_sustantivas": int(n_actor),
+                    "ranking": rank,
+                    "ngram": term.ngram,
+                    "conteo_actor": int(term.conteo_actor),
+                    "conteo_resto": int(term.conteo_resto),
+                    "log_odds": term.log_odds,
+                    "z_score": term.z_score,
+                    **{key: term.ngram in terms for key, terms in alternatives.items()},
+                }
+            )
+        counts = np.asarray(matrix_substantive[actors_substantive == actor].sum(axis=0)).ravel().astype(int)
+        frequent = pd.DataFrame({"ngram": names, "ocurrencias": counts})
+        frequent = frequent[frequent.ocurrencias.ge(3) & frequent.ngram.map(meaningful)].nlargest(
+            20, "ocurrencias"
+        )
+        for rank, (_, term) in enumerate(frequent.iterrows(), 1):
+            actor_frequency.append(
+                {
+                    "actor": actor,
+                    "n_intervenciones_sustantivas": int(n_actor),
+                    "ranking": rank,
+                    "ngram": term.ngram,
+                    "ocurrencias": int(term.ocurrencias),
+                }
+            )
+    pd.DataFrame(actor_vocab).to_csv(
+        out / "vocabulario_distintivo_por_actor.csv", index=False, lineterminator="\n"
+    )
+    pd.DataFrame(actor_frequency).to_csv(
+        out / "vocabulario_frecuente_por_actor.csv", index=False, lineterminator="\n"
+    )
+    return len(names), len({x["actor"] for x in actor_vocab})
+
+
 def run(out=OUT, overwrite=False):
     out = Path(out)
     if out.exists():
@@ -827,9 +916,11 @@ def run(out=OUT, overwrite=False):
             for left_pos, left in enumerate(indices):
                 for right in indices[left_pos + 1 :]:
                     cooccurrence = binary[:, left].multiply(binary[:, right]).getnnz()
-                    npmi.append(normalized_pmi(
-                        document_frequency[left], document_frequency[right], cooccurrence, n_docs
-                    ))
+                    npmi.append(
+                        normalized_pmi(
+                            document_frequency[left], document_frequency[right], cooccurrence, n_docs
+                        )
+                    )
         p = prevalence / prevalence.sum()
         # [Adaptación] Número efectivo exp(H) de las prevalencias (Hill, orden 1).
         effective = float(np.exp(-(p * np.log(p + 1e-15)).sum()))
@@ -1337,69 +1428,7 @@ def run(out=OUT, overwrite=False):
         },
     )
     agreements, base_votes = export_votes(valid, out)
-    vector = CountVectorizer(strip_accents="unicode", lowercase=True, ngram_range=(1, 4), min_df=5)
-    matrix = vector.fit_transform(valid.texto)
-    names = vector.get_feature_names_out()
-    actor_vocab = []
-    actor_frequency = []
-    # [FASE_2] min_df se aplica antes del filtro temático; los conteos y el prior, después.
-    substantive_mask = ~valid.topico_humano.isin(
-        ["apertura_cierre", "acuerdo_comunicado", "decision_tpm"]
-    ).to_numpy()
-    actors_substantive = valid.actor.to_numpy()[substantive_mask]
-    matrix_substantive = matrix[substantive_mask]
-    for actor, n_actor in pd.Series(actors_substantive).value_counts().items():
-        if n_actor < 20:
-            continue
-        contrast = log_odds(
-            matrix_substantive,
-            actors_substantive == actor,
-            actors_substantive != actor,
-            names,
-            "actor",
-            "resto",
-            top=300,
-        )
-        actor_tokens = set(strip_accents_unicode(actor.lower()).split())
-        meaningful = lambda term, own_tokens=actor_tokens: (
-            not any(token in own_tokens for token in term.split())
-            and any(token not in STOP for token in term.split())
-        )
-        contrast = contrast[contrast.distintivo_de.eq("actor") & contrast.ngram.map(meaningful)].head(20)
-        for rank, (_, term) in enumerate(contrast.iterrows(), 1):
-            actor_vocab.append(
-                {
-                    "actor": actor,
-                    "n_intervenciones_sustantivas": int(n_actor),
-                    "ranking": rank,
-                    "ngram": term.ngram,
-                    "conteo_actor": int(term.conteo_actor),
-                    "conteo_resto": int(term.conteo_resto),
-                    "log_odds": term.log_odds,
-                    "z_score": term.z_score,
-                }
-            )
-        counts = np.asarray(matrix_substantive[actors_substantive == actor].sum(axis=0)).ravel().astype(int)
-        frequent = pd.DataFrame({"ngram": names, "ocurrencias": counts})
-        frequent = frequent[frequent.ocurrencias.ge(3) & frequent.ngram.map(meaningful)].nlargest(
-            20, "ocurrencias"
-        )
-        for rank, (_, term) in enumerate(frequent.iterrows(), 1):
-            actor_frequency.append(
-                {
-                    "actor": actor,
-                    "n_intervenciones_sustantivas": int(n_actor),
-                    "ranking": rank,
-                    "ngram": term.ngram,
-                    "ocurrencias": int(term.ocurrencias),
-                }
-            )
-    pd.DataFrame(actor_vocab).to_csv(
-        out / "vocabulario_distintivo_por_actor.csv", index=False, lineterminator="\n"
-    )
-    pd.DataFrame(actor_frequency).to_csv(
-        out / "vocabulario_frecuente_por_actor.csv", index=False, lineterminator="\n"
-    )
+    vocabulary_size, vocabulary_actors = export_vocabulary(valid, out)
     outputs = sorted(
         p.name for p in out.iterdir() if p.is_file() and p.name not in {"manifest.json", "resumen.json"}
     )
@@ -1427,8 +1456,8 @@ def run(out=OUT, overwrite=False):
         "actores_aptos_radar": int(radar_long[radar_long.muestra_apta_radar].actor.nunique()),
         "filas_evolucion_topicos_reunion": len(evolution_meeting),
         "filas_evolucion_topicos_anual": len(evolution_year),
-        "vocabulario_1_a_4_min_df_5": len(names),
-        "actores_con_vocabulario_distintivo": len({x["actor"] for x in actor_vocab}),
+        "vocabulario_1_a_4_min_df_5": vocabulary_size,
+        "actores_con_vocabulario_distintivo": vocabulary_actors,
         "acuerdos_consejo_extraidos": len(agreements),
         "filas_base_votos_acta_actor": len(base_votes),
         "votos_con_accion_extraida": int(base_votes.voto_accion.ne("no_extraido").sum()),

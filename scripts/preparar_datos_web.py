@@ -242,7 +242,7 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
     write_json(
         out / "actores.json",
         {
-            "advertencia": "Diferencias A menos B, no preferencias estructurales. Sin reuniones compartidas la diferencia emparejada es nula (null). Volumen y énfasis textual no miden habilidad, influencia ni tiempo efectivo de palabra.",
+            "advertencia": "Diferencias A menos B, no preferencias estructurales. Sin reuniones compartidas la diferencia emparejada es nula (null). Los campos top20_* indican si el término sigue entre los 20 primeros bajo otros priors, no su rango. Volumen y énfasis textual no miden habilidad, influencia ni tiempo efectivo de palabra.",
             "actores": actors,
             "consejeros_por_reunion": records(pd.read_csv(ANALYSIS / "consejeros_por_reunion.csv")),
             "comparacion_consejeros": records(pd.read_csv(ANALYSIS / "comparacion_consejeros.csv")),
