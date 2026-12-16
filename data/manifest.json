@@ -7,7 +7,7 @@
   ],
   "commit_historico_pre_condensacion": "7aa63cc",
   "sha256": {
-    "README.md": "c0f01316e25c4455ff7b3adec3f361ab6578b6c213dc6a818a91731333019f83",
+    "README.md": "590b75066be1e58010618da5e629ddb523c2e4fce72c9ab958a2363afcb0c1af",
     "requirements.txt": "1f434dbc7b26cd8ba04295593753f98a6e1fc4808f624d3f04b46e411d2b8862",
     "scripts/modelo_final.py": "292c98a6a173301a86ffd98cff46c27d71558c31924717c5dd21ba00792b70e8",
     "data/analisis_factorial.json": "5a31991659b4af8664222b7ebb023741c3cad68239d51f7e4441ebbc03c8fa44",
@@ -18,13 +18,13 @@
     "data/evaluacion_ciega_gold.csv": "7bed0b10c13d94e3b54d85f3f6ab7c6da6686c0e2fb9212ebd88efad1879b9d4",
     "data/predicciones_evaluacion_ciega.csv": "919b3d0b1b4b5a79f8e492c0889989ae7ed0a8d6c7ac0148c9fcce98f556d0db",
     "data/resultados_evaluacion_ciega.json": "1aadd083a4c411de021a0160251c06c13c9fa79ca1e576658c60c13b21784f55",
-    "scripts/analisis_resultados.py": "1d6ac9e0e83b626b89dbb8ce6450ce175b44d4cdab380485f462fb6d84f0c5c6",
+    "scripts/analisis_resultados.py": "dc391b19b49521c31ebe3f61686c7d892b3f21917140dae289e42c37c9d2e55d",
     "data/README.md": "1344456eb5544092d51efd1ef86a2ca53bdbe321d8be2f308ae6574642b9a9a7",
     "data/actores_metadata.csv": "e4c57ff710983ce4f2416289ad788a6ce404c7ac6033ed54d8a472f93f5f34bf",
     "data/revision_votos_actores.csv": "99129ef26144683c1fb4a728160fac46f3517679e6e0c791db5ae1e5c4a80f8f",
     "scripts/preparar_datos_web.py": "2c0a21b9e1e61ec265d659f2b00b271eb1a20347290e138328b5332a26c1b74d",
     "docs/CODEBOOK.md": "c41cebf74ea73e57c48fae2c8606e5b555dc17ff1c65608fcf17d362dbbc39cf",
-    "docs/METODOLOGIA_Y_BENCHMARK.md": "10381c7dc7f46cce99b0f9aedae13fc36812ec9a2276f47428821e452af62b8f",
+    "docs/METODOLOGIA_Y_BENCHMARK.md": "966673d18538ac18acc5ade890d52228661974a56d59cd24cbee16b7d20d45be",
     "docs/RESULTADOS_LIMITACIONES.md": "9c8c9a0fcf48b4cd13f7c1c4d91d0c193f6180b08280ca7a0e2df6bac86e100a"
   },
   "verificaciones": {

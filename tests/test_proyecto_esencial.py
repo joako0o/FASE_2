@@ -195,6 +195,18 @@ class TestProyectoEsencial(unittest.TestCase):
                 self.assertGreater(pair['error_estandar_ef_cr0_reunion'], 0)
                 self.assertLess(pair['compartidas_boot_p025'],pair['compartidas_boot_p975'])
 
+    def test_contraste_nmf(self):
+        import pandas as pd
+        from scripts.analisis_resultados import OUT
+        rows = pd.read_csv(OUT/'contraste_nmf.csv')
+        sampled = rows[rows.muestra.gt(0)]
+        self.assertEqual(sampled.groupby('k').mercado_laboral_top10.sum().to_dict(),
+                         {12:0, 13:1, 14:3, 15:5, 16:5, 18:5})
+        self.assertTrue((rows.coseno_minimo <= rows.coseno_medio + 1e-12).all())
+        full = rows[(rows.k == 14) & (rows.muestra == 0)]
+        self.assertEqual(len(full.drop_duplicates(['solver','alpha'])), 4)
+        self.assertGreater(full.coseno_minimo.min(), .97)
+
     def test_efectos_fijos(self):
         import numpy as np
         import pandas as pd

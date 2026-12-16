@@ -15,7 +15,7 @@
   "k6_probado": true,
   "k_hasta_24_probado": true,
   "conclusion_k6": "Alta coherencia y estabilidad, pero un componente concentra cerca de 46% y solo tres de seis componentes son dominios económicos sustantivos; los demás capturan estructura/decisión. No se recomienda usar sus seis componentes como ejes del radar.",
-  "razon_k14": "Mantiene estabilidad prácticamente perfecta y diversidad alta, reduce la prevalencia máxima a cerca de 15%, y es el primer candidato que separa actividad, trabajo, inflación, commodities, tipo de cambio y tasas. K=20/22/24 fragmentan actividad, inflación, tasas y escenario externo, y pierden diversidad sin aportar ejes necesarios al radar.",
+  "razon_k14": "K=14 es la referencia descriptiva, no un óptimo. Separa seis ejes económicos con alta estabilidad entre inicializaciones, pero el bigrama mercado laboral aparece en el top 10 en solo 3 de 5 submuestras de reuniones frente a 5 de 5 con K=15. Véase contraste_nmf.csv.",
   "comparacion_clave": {
     "k6": {
       "coherencia_npmi": 0.3495552616804404,

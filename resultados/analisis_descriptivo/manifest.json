@@ -5,7 +5,7 @@
     "data/entrenamiento_wc600.csv": "573bea960318d4e1a58cb92f69f93708385ac0166570c2be7cada01f2063d0a2",
     "data/evaluacion_ciega_gold.csv": "7bed0b10c13d94e3b54d85f3f6ab7c6da6686c0e2fb9212ebd88efad1879b9d4",
     "data/revision_votos_actores.csv": "99129ef26144683c1fb4a728160fac46f3517679e6e0c791db5ae1e5c4a80f8f",
-    "scripts/analisis_resultados.py": "1d6ac9e0e83b626b89dbb8ce6450ce175b44d4cdab380485f462fb6d84f0c5c6"
+    "scripts/analisis_resultados.py": "dc391b19b49521c31ebe3f61686c7d892b3f21917140dae289e42c37c9d2e55d"
   },
   "sha256_salidas": {
     "acuerdo_consejo_por_reunion.csv": "3b751c8365f3efc9f84126cbae6a287d244ad12dfd3fb05aeba7cc07e64f72a1",
@@ -30,7 +30,7 @@
     "radar_tematico_metodo.json": "327d0dd4154e79a6a296f62498a33486f5d15a512b405e376fcd7ee969327766",
     "segmentacion_nmf_benchmark.csv": "84dba3cf429f6e152f607a43e9394035f1681b167935b134698e5e0d31e82bd5",
     "segmentacion_nmf_k6_topicos.csv": "31f33b28551f2ac131701571ba9aac7cf1c017ab7dc20fc9733143e8ee46ac4d",
-    "segmentacion_nmf_seleccion.json": "6db623535ad3764b012aa966415c11c96989ed94c9234be4c444380ab676f959",
+    "segmentacion_nmf_seleccion.json": "c5a65773ff03d8cee595977d2988d43a30eefe86aaac12ae528a7ac01681f6fa",
     "segmentacion_nmf_unidades.csv": "509e4bf17525b9f6b8d77654799e14feecb1de5f6b589752ac823fd6e29a6cf6",
     "tabla_maestra.csv": "20970b5653b8c2cc2d2435cc17b687349fd137401cf6b934be469b2a1f62ebd8",
     "topicos_modelo_metodo.json": "bec3c752b19313822eb60bd9ff15bf0b6d56820844bd242fd7ebdf8d98eb0a59",
@@ -43,6 +43,7 @@
     "vocabulario_frecuente_por_actor.csv": "115dcb77a803bb4a5ed6383a7ad6a854b674cafe1cd1c04d63a1b599fc9157df",
     "resumen.json": "bae2e815496074d1bf344e73bb0aeb380312c2218d943cd5ded25f2b4005e679",
     "consejeros_por_reunion.csv": "f2eb0db6f3d2dacb351e20afcce3b6a648aa66323cc51f36fa2b5774aafe4fe6",
-    "comparacion_consejeros.csv": "5d6cbdd0636af06cd504deaeab70d213298b607f9e2ea30aec1adc83d7f296de"
+    "comparacion_consejeros.csv": "5d6cbdd0636af06cd504deaeab70d213298b607f9e2ea30aec1adc83d7f296de",
+    "contraste_nmf.csv": "d8d6cbea2ea5603ab3593edc863aa7055546592fea46bb0ec1a4c199c4bb38cf"
   }
 }

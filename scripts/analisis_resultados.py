@@ -836,6 +836,41 @@ def export_vocabulary(valid, out):
     return len(names), len({x["actor"] for x in actor_vocab})
 
 
+def compare_nmf(matrix, names, meetings, models, out):
+    """Contraste local, no selección automática. Vocabulario e IDF fijos."""
+    rng = np.random.default_rng(20260918)
+    groups = np.unique(meetings)
+    masks = [np.isin(meetings, rng.choice(groups, round(.8 * len(groups)), replace=False))
+             for _ in range(5)]
+    rows = []
+
+    def fit(x, k, solver='cd', alpha=.00005):
+        return NMF(n_components=k, solver=solver, alpha_W=alpha, alpha_H=alpha,
+                   max_iter=500, init='nndsvda', random_state=20260918).fit(x)
+
+    def record(model, reference, sample):
+        # Alineación uno a uno: la media puede ocultar la desaparición de un eje.
+        similarity = cosine_similarity(reference.components_, model.components_)
+        aligned = similarity[linear_sum_assignment(-similarity)]
+        top = model.components_.argsort(axis=1)[:, -10:]
+        rows.append(dict(k=model.n_components, solver=model.solver, alpha=model.alpha_W,
+                         muestra=sample, iteraciones=model.n_iter_, error=model.reconstruction_err_,
+                         coseno_medio=aligned.mean(), coseno_minimo=aligned.min(),
+                         mercado_laboral_top10='mercado laboral' in names[top],
+                         diversidad_top10=np.unique(top).size / top.size))
+
+    for k in (12, 13, 14, 15, 16, 18):
+        reference = models[k] if k in models else fit(matrix, k)
+        record(reference, reference, 0)
+        for sample, mask in enumerate(masks, 1):
+            record(fit(matrix[mask], k), reference, sample)
+    # MU de sklearn, pérdida Frobenius: variante de actualizaciones multiplicativas,
+    # no réplica histórica de la inicialización o parada de Lee y Seung.
+    for solver, alpha in [('cd', 0.), ('mu', .00005), ('mu', 0.)]:
+        record(fit(matrix, 14, solver, alpha), models[14], 0)
+    pd.DataFrame(rows).to_csv(out / 'contraste_nmf.csv', index=False)
+
+
 def run(out=OUT, overwrite=False):
     out = Path(out)
     if out.exists():
@@ -906,12 +941,12 @@ def run(out=OUT, overwrite=False):
     )
     export_actor_indices(valid, out)
     # Tópicos descubiertos solo desde texto: NMF no recibe topico_humano ni keywords_humano.
-    sentence_texts = [
-        sentence
-        for text in valid.texto
+    sentence_meetings, sentence_texts = zip(*(
+        (meeting, sentence)
+        for meeting, text in zip(valid.meeting_id, valid.texto)
         for sentence in re.split(r"(?<=[.!?;])\s+", str(text))
         if len(sentence) >= 80
-    ]
+    ))
     actor_terms = set(
         re.findall(r"(?u)\b\w\w+\b", strip_accents_unicode(" ".join(valid.actor.unique()).lower()))
     )
@@ -1014,6 +1049,7 @@ def run(out=OUT, overwrite=False):
     error_k6 = float(benchmark.loc[benchmark.k.eq(6), "error_reconstruccion"].iloc[0])
     benchmark["reduccion_error_vs_k6"] = (error_k6 - benchmark.error_reconstruccion) / error_k6
     benchmark.to_csv(out / "segmentacion_nmf_benchmark.csv", index=False, lineterminator="\n")
+    compare_nmf(sentence_tfidf, topic_names, sentence_meetings, benchmark_models, out)
     n_topics = 14
     topic_model = benchmark_models[n_topics]
     doc_weights = topic_model.transform(topic_vector.transform(valid.texto))
@@ -1280,7 +1316,7 @@ def run(out=OUT, overwrite=False):
             "k6_probado": True,
             "k_hasta_24_probado": True,
             "conclusion_k6": "Alta coherencia y estabilidad, pero un componente concentra cerca de 46% y solo tres de seis componentes son dominios económicos sustantivos; los demás capturan estructura/decisión. No se recomienda usar sus seis componentes como ejes del radar.",
-            "razon_k14": "Mantiene estabilidad prácticamente perfecta y diversidad alta, reduce la prevalencia máxima a cerca de 15%, y es el primer candidato que separa actividad, trabajo, inflación, commodities, tipo de cambio y tasas. K=20/22/24 fragmentan actividad, inflación, tasas y escenario externo, y pierden diversidad sin aportar ejes necesarios al radar.",
+            "razon_k14": "K=14 es la referencia descriptiva, no un óptimo. Separa seis ejes económicos con alta estabilidad entre inicializaciones, pero el bigrama mercado laboral aparece en el top 10 en solo 3 de 5 submuestras de reuniones frente a 5 de 5 con K=15. Véase contraste_nmf.csv.",
             "comparacion_clave": {
                 "k6": {
                     "coherencia_npmi": float(k6_metrics.coherencia_npmi_top10),

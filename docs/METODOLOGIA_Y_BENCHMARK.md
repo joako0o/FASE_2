@@ -147,3 +147,22 @@ Ensayo puntual sobre `entrenamiento_wc600.csv` en orden de archivo (1.596 filas,
 Temperatura: softmax(log(p)/T), minimización escalar acotada de la pérdida logarítmica en calibración, T entre 0,1 y 10 (ajustes 0,6211; 0,6078; 0,5425). Adaptación a probabilidades del ensemble, no logits originales de una red; antecedente [Guo et al. (2017)](https://proceedings.mlr.press/v70/guo17a.html). Sigmoide: regresión logística univariada C=1 por clase sobre logit(p_j), no Platt literal. Isotónica sobre la misma entrada con extrapolación recortada. Ambas se normalizan por fila y se conserva p si la suma es cero.
 
 Temperatura reduce ambas pérdidas sin cambiar el argmax. No se transfiere ese T a los artefactos completos: los ajustes usan menos datos, la muestra es seleccionada y no hay validación independiente nueva. La diferencia de Macro-F1 entre sigmoide y voto no acredita superioridad. Se conserva el modelo publicado y se recomienda comprobar temperatura en una muestra independiente antes de sustituir el score. Este ensayo no forma parte de la inferencia productiva.
+
+## Contraste local de NMF
+
+`contraste_nmf.csv` complementa la grilla original. Muestra 0: 57.452 segmentos de al menos 80 caracteres, 11.041 características. Muestras 1–5: cinco sorteos sin reemplazo de 106 de 132 reuniones por sorteo, mismos grupos para cada K. Se mantienen vocabulario e IDF completos y se reajusta NMF. Es sensibilidad condicional a la representación, no evaluación predictiva. No comparar errores brutos entre muestras de distinto tamaño. Alineación por asignación de máximo coseno frente al modelo CD regularizado del mismo K en el corpus completo.
+
+| K | Coseno medio en los cinco sorteos | Peor par alineado | Sorteos con «mercado laboral» en algún top 10 |
+|---:|---:|---:|---:|
+|12|0,999|0,992|0/5|
+|13|0,964|0,054|1/5|
+|14|0,959|0,117|3/5|
+|15|0,989|0,560|5/5|
+|16|0,922|0,090|5/5|
+|18|0,939|0,112|5/5|
+
+La presencia del bigrama no prueba que el tema sea autónomo ni que conserve su significado. K=12 muestra la mayor estabilidad media pero no recupera esa señal. En el ajuste completo K=13 ofrece más diversidad (0,992 frente a 0,979) sin un componente laboral claro. K=15 conserva mejor la señal en los sorteos y agrega un componente encabezado por «mantener», «tasa», «mantener tasa»; su diversidad es 0,967. Se conserva K=14 para continuidad de las series y de la revisión semántica existente, no por superioridad estadística. Antes de migrar a K=15 deben revisarse ejemplos y correspondencias de los seis ejes. Cinco sorteos no estiman probabilidades de recuperación precisas.
+
+Con K=14 se cruzaron solver CD o MU y penalización L2 de ambos factores (0 o 0,00005), misma inicialización NNDSVDa y semilla. MU sin penalización aproxima la variante euclídea de [Lee y Seung, Algorithms for Non-negative Matrix Factorization](https://proceedings.neurips.cc/paper/2000/hash/f9d1152547c0bde01830b7e8bd60024c-Abstract.html), no su implementación literal. Frente a CD regularizado alcanza coseno medio 0,9968 y mínimo 0,9797; el error baja de 233,190 a 233,152. No se deduce equivalencia de pesos individuales ni superioridad por contar iteraciones con distintas reglas de parada.
+
+En un cálculo adicional sobre los mismos 45 pares por componente del ajuste de referencia, sumar 10⁻¹² a la probabilidad conjunta en ambos logaritmos (convención de Gensim) cambia NPMI de 0,30418 a 0,32026. En K=13 pasa de 0,31052 a 0,32784 y en K=15 de 0,30650 a 0,32151. No cambia el orden entre esos tres. Es un contraste de fórmula, no una ejecución del pipeline de Gensim ni de c_v.
