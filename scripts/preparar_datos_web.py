@@ -230,7 +230,16 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
     meeting_axes = pd.read_csv(ANALYSIS / "evolucion_topicos_modelo_por_reunion.csv")
     votes = pd.read_csv(ANALYSIS / "base_votos_acta_actor.csv")
     fields = ["fuente_magnitud_pb", "fuente_tpm_objetivo", "fuente_magnitud_acuerdo"]
-    fields.append("consistencia_aritmetica")
+    fields.extend(
+        [
+            "consistencia_aritmetica",
+            "coincide_direccion",
+            "coincide_magnitud",
+            "coincide_tpm_objetivo",
+            "coincide_decision_completa",
+            "depende_del_acuerdo",
+        ]
+    )
     council = data[data.tipo_actor.eq("miembro_consejo")]
     actor_meeting = council.groupby(["meeting_id", "actor"], as_index=False).agg(
         score_actor=("score_hd_continuo", "mean"), n_intervenciones=("intervencion_id", "size")
@@ -283,7 +292,7 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
     write_json(
         out / "reuniones.json",
         {
-            "advertencia": "La dispersión es textual. Las acciones y cantidades son estimaciones textuales; la consistencia aritmética no certifica un voto. Los votos conservan fuente y confianza; revisión asistida no equivale a validación humana.",
+            "advertencia": "coincide_final_con_acuerdo solo compara dirección. La coincidencia completa puede depender de imputaciones. La dispersión es textual. Las acciones y cantidades son estimaciones textuales; la consistencia aritmética no certifica un voto. Los votos conservan fuente y confianza; revisión asistida no equivale a validación humana.",
             "reuniones": meetings,
         },
     )
@@ -447,7 +456,9 @@ El frontend debe cargar primero `resumen`, `metodologia`, `series_generales`, `t
     return {
         "salida": str(out),
         "archivos": len(files) + 1,
-        "bytes": sum(path.stat().st_size for path in out.rglob("*") if path.is_file() and path != out / "manifest.json"),
+        "bytes": sum(
+            path.stat().st_size for path in out.rglob("*") if path.is_file() and path != out / "manifest.json"
+        ),
         "reuniones": len(meetings),
         "intervenciones": len(data),
     }

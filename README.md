@@ -80,6 +80,12 @@ El registro de acuerdos y votos es una **extracción textual exploratoria**, no 
 
 La base reúne **649 pares reunión–consejero**: 516 acciones se extrajeron de formulaciones explícitas de voto, 87 se infirieron separadamente porque el acta declara unanimidad y 45 se resolvieron mediante revisión textual asistida documentada en `data/revision_votos_actores.csv`. Solo quedó un caso como `no_extraido`: Sebastián Claro en noviembre de 2009, porque su intervención discute la salida de la FLAP pero no formula inequívocamente su acción sobre la TPM. Los 132 acuerdos institucionales tienen acción y TPM objetivo: 80 mantenciones, 35 alzas y 17 bajas. Hay nueve votos cuya acción final difiere del acuerdo, candidatos naturales a disenso. Toda extracción conserva fragmento, texto, criterio y procedencia; `voto_accion` nunca mezcla inferencias, `voto_accion_con_inferencia` añade solo unanimidad y `voto_accion_final` incorpora además la revisión asistida. Ninguna revisión asistida debe presentarse como validación humana. Las tendencias anuales tampoco separan inclinación personal del ciclo macroeconómico o del cambio en composición temática; `variacion_anual_por_actor.csv` es descriptivo, no la estimación de $\alpha_i$ y $\beta_i$.
 
+### Comparación con el acuerdo
+
+`coincide_final_con_acuerdo` se conserva por compatibilidad y equivale a `coincide_direccion`. Los campos `coincide_magnitud` y `coincide_tpm_objetivo` comparan por separado el tamaño absoluto del cambio en pb y el nivel en %. `coincide_decision_completa` exige las tres coincidencias; si falta un dato indica `no_determinado`.
+
+De 649 pares, 632 coinciden en los tres campos, 11 difieren y 6 no permiten la comparación completa. Dos de las 11 diferencias corresponden a acciones de igual dirección pero distinta magnitud. No son 11 disensos certificados. `depende_del_acuerdo` señala inferencia por unanimidad o cantidades completadas con el acuerdo o la mediana de la reunión. De las 632 coincidencias, 108 tienen esa marca. Su ausencia tampoco acredita un voto observado: los campos de fuente indican si hubo cálculos con la TPM previa o revisión asistida.
+
 ## Tablas descriptivas
 
 - `indices_por_tipo_y_actor.csv` e `indices_actor_por_anio.csv`: H/D/N, tono general, balance, cobertura y score medio, separando `miembro_consejo`, `staff_tecnico`, `hacienda_gobierno` y `consejo_institucional`;

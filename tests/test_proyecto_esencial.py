@@ -9,6 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class TestProyectoEsencial(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tempfile import TemporaryDirectory
+        from scripts.preparar_datos_web import prepare
+
+        tmp = TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.web = Path(tmp.name) / "datos_web"
+        prepare(cls.web)
+
     def test_inventario_reducido(self):
         scripts = list((ROOT / "scripts").glob("*.py"))
         tests = list((ROOT / "tests").glob("test_*.py"))
@@ -114,7 +124,7 @@ class TestProyectoEsencial(unittest.TestCase):
         for name, expected in analysis_manifest.items(): self.assertEqual(hashlib.sha256((ROOT / "resultados/analisis_descriptivo" / name).read_bytes()).hexdigest(), expected)
 
     def test_paquete_web(self):
-        web = ROOT / "datos_web"
+        web = self.web
         manifest = json.loads((web / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual((manifest["version"], manifest["periodo"]), ("datos_web_v1", [2005, 2015]))
         for name, metadata in manifest["archivos"].items():
@@ -174,6 +184,9 @@ class TestProyectoEsencial(unittest.TestCase):
         import math
         from scripts.analisis_resultados import action_after, OUT
         cases = [
+            ('mantener la TPM. La inflación se sitúa en 3%.',0,None),
+            ('bajar la tasa. El diferencial aumentó 75 puntos base.',None,None),
+            ('bajar la TPM a un nivel de 0,50%',None,.5),
             ('mantener en 0,50% anual. Otro cambio de 25 puntos base',0,.5),
             ('bajar la TPM a 50 pb',None,.5),
             ('reducir la tasa a su nivel mínimo de 50 puntos base',None,.5),
@@ -205,8 +218,28 @@ class TestProyectoEsencial(unittest.TestCase):
         self.assertEqual(float(targets['RPM-2011-05-12','Manuel Marfán Lewis']),4.75)
         self.assertEqual(float(targets['RPM-2005-11-10','María Elena Ovalle Molina']),4.50)
 
+    def test_comparacion_decisiones(self):
+        from collections import Counter
+        meetings = json.loads((self.web / 'reuniones.json').read_text())['reuniones']
+        web = {(m['meeting_id'], v['actor']): v for m in meetings for v in m['votos']}
+        with (ROOT/'resultados/analisis_descriptivo/base_votos_acta_actor.csv').open(encoding='utf8') as f:
+            votes = list(csv.DictReader(f))
+        self.assertEqual(len(web), len(votes))
+        self.assertEqual(Counter(r['coincide_decision_completa'] for r in votes),
+                         {'si': 632, 'no': 11, 'no_determinado': 6})
+        for row in votes:
+            v = web[row['meeting_id'], row['actor']]
+            for field in ['direccion', 'magnitud', 'tpm_objetivo', 'decision_completa']:
+                self.assertEqual(v['coincide_'+field], row['coincide_'+field])
+            self.assertEqual(v['coincide_direccion'], row['coincide_final_con_acuerdo'])
+            self.assertEqual(v['depende_del_acuerdo'], row['depende_del_acuerdo']=='True')
+        for key in [('RPM-2009-02-12','Sebastián Claro Edwards'), ('RPM-2011-05-12','Manuel Marfán Lewis')]:
+            self.assertEqual(web[key]['coincide_direccion'], 'si')
+            for field in ['magnitud','tpm_objetivo','decision_completa']:
+                self.assertEqual(web[key]['coincide_'+field], 'no')
+
     def test_temas_y_web(self):
-        web = ROOT/'datos_web'
+        web = self.web
         series = json.loads((web/'series_generales.json').read_text())['orientacion_por_universo']
         self.assertEqual(len(series),22)
         no_mass = 0

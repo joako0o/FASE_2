@@ -70,11 +70,13 @@ def action_after(text, anchor_pattern, max_distance=500):
             continue
         _, action, match = min(found, key=lambda item: item[0])
         tail = window[match.start() : match.start() + 350]
-        pb = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:puntos?\s+base|pb)\b", tail)
-        percent_change = re.search(r"\b(?:en|de)\s*(0[.,]\d+)\s*%", tail)
+        # No tomar cantidades de otra oración ni de otra variable económica.
+        clause = re.split(r"[.;!?](?=\s|$)|\b(?:inflacion|diferencial|spread)\b", tail, maxsplit=1)[0]
+        pb = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:puntos?\s+base|pb)\b", clause)
+        percent_change = re.search(r"\b(?:en|de)\s*(0[.,]\d+)\s*%", clause)
         # «Bajar a 50 pb» fija el nivel; «bajar en 50 pb» especifica el cambio.
         level_pb = re.search(
-            r"\ba\s+(?:su nivel minimo de\s+)?(\d+(?:[.,]\d+)?)\s*(?:puntos?\s+base|pb)\b", tail
+            r"\ba\s+(?:su nivel minimo de\s+)?(\d+(?:[.,]\d+)?)\s*(?:puntos?\s+base|pb)\b", clause
         )
 
         def number(found):
@@ -83,7 +85,7 @@ def action_after(text, anchor_pattern, max_distance=500):
         magnitude = target = np.nan
         if action == "mantener":
             magnitude = 0.0
-            level = re.search(r"\ben\s*(\d+(?:[.,]\d+)?)\s*%", tail)
+            level = re.search(r"\ben\s+(?:un\s+)?(\d+(?:[.,]\d+)?)\s*%", clause)
             if level:
                 target = number(level)
         elif level_pb and pb and level_pb.start(1) == pb.start(1):
@@ -91,10 +93,8 @@ def action_after(text, anchor_pattern, max_distance=500):
         else:
             if pb:
                 magnitude = number(pb)
-            elif percent_change:
+            elif percent_change and not re.search(r"\bnivel\s*$", clause[: percent_change.start()]):
                 magnitude = 100 * number(percent_change)
-            # Un porcentaje de inflación en otra oración no es un objetivo de TPM.
-            clause = re.split(r"(?<!\d)\.\s|\.\s+(?=[a-z])|;", tail, maxsplit=1)[0]
             level = re.search(
                 r"\b(?:hasta|a|nivel de|para quedar en|dejarla en|dejada en|dejandola en|estableciendola en|situar(?:la|lo)? en|ubicar(?:la|lo)? en|establecer(?:la|lo)? en)\s*(\d+(?:[.,]\d+)?)\s*%",
                 clause,
@@ -448,6 +448,32 @@ def export_votes(valid, out):
         base_votes.voto_accion_final.eq("no_extraido"),
         "no_determinado",
         np.where(base_votes.voto_accion_final.eq(base_votes.acuerdo_accion), "si", "no"),
+    )
+    # El indicador histórico solo compara la dirección de la acción.
+    base_votes["coincide_direccion"] = base_votes.coincide_final_con_acuerdo
+    for field, label in [("magnitud_pb", "magnitud"), ("tpm_objetivo", "tpm_objetivo")]:
+        vote = base_votes[f"voto_{field}_final"]
+        agreement = base_votes[
+            "acuerdo_magnitud_pb_final" if field == "magnitud_pb" else "acuerdo_tpm_objetivo"
+        ]
+        base_votes[f"coincide_{label}"] = np.select(
+            [
+                vote.isna() | agreement.isna() | action.eq("no_extraido"),
+                np.isclose(vote, agreement, atol=1e-6, rtol=0),
+            ],
+            ["no_determinado", "si"],
+            default="no",
+        )
+    parts = base_votes[["coincide_direccion", "coincide_magnitud", "coincide_tpm_objetivo"]]
+    base_votes["coincide_decision_completa"] = np.select(
+        [parts.eq("no_determinado").any(axis=1), parts.eq("si").all(axis=1)],
+        ["no_determinado", "si"],
+        default="no",
+    )
+    base_votes["depende_del_acuerdo"] = (
+        base_votes.fuente_voto_final.eq("inferido_de_unanimidad_textual")
+        | base_votes.fuente_magnitud_pb.isin(["imputacion_acuerdo", "mediana_reunion"])
+        | base_votes.fuente_tpm_objetivo.eq("imputacion_acuerdo")
     )
     base_votes.sort_values(["fecha", "orden_habla", "actor"]).to_csv(
         out / "base_votos_acta_actor.csv", index=False, lineterminator="\n"
