@@ -2,6 +2,8 @@
 
 Análisis de **9.725 intervenciones en 132 reuniones (2005–2015)** del Banco Central de Chile. El proyecto clasifica la orientación monetaria del texto registrado en las actas, describe su evolución y compara el énfasis temático de los participantes.
 
+[Origen de las fórmulas, adaptaciones y límites](docs/METODOLOGIA_Y_BENCHMARK.md#procedencia-de-las-formulas).
+
 ## Resultados y alcance
 
 El modelo formal es **W+C+600**: TF-IDF de palabras y caracteres, regresión logística en dos etapas y voto de cinco miembros agrupados. En la evaluación ciega agrupada obtuvo:
@@ -197,7 +199,7 @@ Parámetros de los n-gramas:
 | Etapa | Palabras | Caracteres | Filtros |
 |---|---|---|---|
 | A: relevancia | 1-gramas | `char_wb` 3–5 | palabras `min_df=3`, `max_df=0,9`; caracteres `min_df=3`, `max_df=0,98` |
-| B: H/D/N | 1–4 gramas | `char_wb` 3–5 | mismos filtros; máximo 120.000 características de caracteres |
+| B: H/D/N | 1–4 gramas | `char_wb` 3–5 | mismos filtros; máximo 120.000 características de caracteres en ambas etapas |
 
 En ambas etapas se convierten los textos a minúsculas, se normalizan acentos Unicode y se utiliza frecuencia sublineal.
 
@@ -209,7 +211,7 @@ $$
 \mathcal{L}(\beta)=-\sum_i w_{y_i}\log P(y_i\mid x_i)+\lambda\lVert\beta\rVert_2^2,
 $$
 
-con fuerza de regularización inversamente relacionada con $C$. `class_weight="balanced"` asigna a la clase $k$:
+Para `lbfgs` de scikit-learn 1.9.1, en esta escala de suma ponderada $\lambda=1/(2C)$ y el intercepto no se penaliza. `class_weight="balanced"` asigna a la clase $k$:
 
 $$
 w_k=\frac{n}{K n_k},
@@ -243,7 +245,7 @@ $$
 s_i=\overline{P_i(H)}-\overline{P_i(D)}\in[-1,1].
 $$
 
-Estos valores se guardan como **no calibrados**. La etiqueta final dura es el voto mayoritario de los cinco miembros, con desempate fijo H, D, N. No se obtiene tomando necesariamente el máximo de las probabilidades promedio.
+Estos valores se guardan como **no calibrados**. La etiqueta final dura es el voto por pluralidad de los cinco miembros, con desempate fijo H, D, N. No se obtiene tomando necesariamente el máximo de las probabilidades promedio.
 
 ### 4. Entrenamiento, agrupación y purga
 
@@ -322,7 +324,7 @@ Además se reportan $H/T$, $D/T$, $N/T$ y la media del puntaje continuo $s_i$. S
 
 El léxico utiliza `CountVectorizer` con minúsculas, normalización de acentos, n-gramas de una a cuatro palabras y `min_df=5`. Se excluyen apertura/cierre, acuerdo/comunicado y decisión TPM para comparar actores con al menos veinte intervenciones sustantivas.
 
-Los términos distintivos se estiman mediante log-odds con prior informativo. Para término $j$, grupos A y B y conteos $c_{Aj},c_{Bj}$:
+Se adapta el log-odds informativo de Monroe, Colaresi y Quinn (2008). La masa $\alpha_0=1000$ y el suavizado +1 son decisiones de FASE_2, no constantes del artículo. $n_A$ y $n_B$ suman ocurrencias de n-gramas del vocabulario retenido, no intervenciones. El valor $z$ ordena términos; no prueba significación estadística. Para término $j$, grupos A y B y conteos $c_{Aj},c_{Bj}$:
 
 $$
 \alpha_j=1000\frac{c_{Aj}+c_{Bj}+1}{\sum_l(c_{Al}+c_{Bl})+V},

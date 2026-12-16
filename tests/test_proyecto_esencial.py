@@ -365,6 +365,35 @@ class TestProyectoEsencial(unittest.TestCase):
                 if v['fuente_voto_final']=='inferido_de_unanimidad_textual':
                     self.assertEqual(m['acuerdo_tipo_textual'],'unanimidad')
 
+    def test_formulas_tematicas(self):
+        import numpy as np
+        import pandas as pd
+        from scripts.analisis_resultados import OUT, normalized_pmi, topic_entropy
+        self.assertEqual(normalized_pmi(2, 2, 0, 4), -1)
+        self.assertAlmostEqual(normalized_pmi(2, 2, 1, 4), 0)
+        self.assertAlmostEqual(normalized_pmi(2, 2, 2, 4), 1)
+        self.assertAlmostEqual(normalized_pmi(2, 2, 1, 8), 1/3)
+        entropy = topic_entropy(np.array([[0., 0.], [1., 0.], [.5, .5]]))
+        np.testing.assert_allclose(entropy, [np.nan, 0, 1])
+        topics = pd.read_csv(OUT/'asignacion_topicos_modelo_nmf.csv')
+        weights = topics.filter(regex='^peso_tema_').to_numpy()
+        np.testing.assert_allclose(topic_entropy(weights), topics.entropia_topicos, atol=1e-12)
+        self.assertEqual(topics.entropia_topicos.isna().sum(), 80)
+        self.assertTrue(topics.entropia_topicos.dropna().between(0, 1).all())
+
+    def test_prior_lexico_local(self):
+        import math
+        import numpy as np
+        from scipy.sparse import csr_matrix
+        from scripts.analisis_resultados import log_odds
+        # A=(3,1), B=(1,1); suavizado (5,3) y masa 1000 -> (625,375).
+        mask = np.array([True,False])
+        result = log_odds(csr_matrix([[3,1],[1,1]]), mask, ~mask, ['x','y'], 'a','b', top=1)
+        x = result.set_index('ngram').loc['x']
+        delta = math.log(628/376) - math.log(626/376)
+        self.assertAlmostEqual(x.log_odds, delta)
+        self.assertAlmostEqual(x.z_score, delta/math.sqrt(1/628 + 1/626))
+
     def test_temas_y_web(self):
         web = self.web
         series = json.loads((web/'series_generales.json').read_text())['orientacion_por_universo']
@@ -376,6 +405,7 @@ class TestProyectoEsencial(unittest.TestCase):
                     if not any(r['nmf']['pesos']) and r['orientacion']!='ND':
                         no_mass += 1
                         self.assertIsNone(r['nmf']['principal'])
+                        self.assertIsNone(r['nmf']['entropia'])
         self.assertEqual(no_mass,80)
         for dimension in ['actor','anio','reunion']:
             with (ROOT/f'resultados/analisis_descriptivo/topicos_modelo_por_{dimension}.csv').open(encoding='utf8') as f:

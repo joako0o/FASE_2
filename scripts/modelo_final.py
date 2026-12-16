@@ -25,8 +25,11 @@ LR = {"class_weight": "balanced", "C": 2.0, "max_iter": 2000, "random_state": 20
 
 
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+# [Biblioteca] sklearn TfidfVectorizer: IDF suavizado, TF sublineal y L2 por bloque.
+# [FASE_2] FeatureUnion concatena después de ponderar; no se renormaliza la unión.
 def vectorizer(words, weight): return FeatureUnion([("word", TfidfVectorizer(**words)), ("char", TfidfVectorizer(**CHAR))], transformer_weights={"word": 1.0, "char": weight}, n_jobs=1)
 def vote(values):
+    # [FASE_2] Pluralidad, no mayoría absoluta. Un 2–2–1 se resuelve por ORDER, no por probabilidad.
     counts = Counter(values)
     return max(ORDER, key=lambda label: (counts[label], -ORDER.index(label)))
 
@@ -61,6 +64,8 @@ def verificar(integral=True):
 
 
 def ajustar(train, weight):
+    # [Biblioteca] sklearn 1.9.1, lbfgs, L2 y pesos balanced por etapa.
+    # [FASE_2] B aprende solo de relevantes; C y pesos de bloques son hiperparámetros locales.
     va = vectorizer(WORD_A, weight); ma = LogisticRegression(**LR).fit(va.fit_transform(train.texto), train.relevancia_v3.astype(int))
     relevant = train.relevancia_v3.eq("1"); vb = vectorizer(WORD_B, weight)
     mb = LogisticRegression(**LR).fit(vb.fit_transform(train.loc[relevant, "texto"]), train.loc[relevant, "etiqueta_v3"])
@@ -72,6 +77,8 @@ def inferir(bundle, texts):
     ma, mb = bundle["modelo_a"], bundle["modelo_b"]
     pa = ma.predict_proba(xa)[:, list(ma.classes_).index(1)]
     pb = mb.predict_proba(xb); class_index = {label: i for i, label in enumerate(mb.classes_)}
+    # [Adaptación] Probabilidad total con el supuesto local P(N | R=0)=1.
+    # Los modelos ponderados no están calibrados. El voto duro NO es argmax de esta mezcla.
     probs = np.column_stack([pa * pb[:, class_index["hawkish"]], pa * pb[:, class_index["dovish"]], (1 - pa) + pa * pb[:, class_index["neutral"]]])
     relevance = ma.predict(xa).astype(int); hard_b = mb.predict(xb); hard = np.where(relevance == 0, "neutral", hard_b)
     return hard, probs, relevance, pa

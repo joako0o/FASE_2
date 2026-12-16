@@ -130,6 +130,7 @@ def action_after(text, anchor_pattern, max_distance=500):
 
 
 def add_indices(group):
+    # [FASE_2] Media del código +1/−1/0 vs. media condicionada a H/D. Sin H/D no hay balance.
     counts = group.etiqueta_analisis.value_counts()
     h, d, n = (int(counts.get(x, 0)) for x in LABELS)
     total = h + d + n
@@ -156,7 +157,29 @@ def grouped(data, columns):
     )
 
 
+def normalized_pmi(left_count, right_count, joint_count, units):
+    """Bouma (2009); límite −1 para pares ausentes. max_df excluye pares universales."""
+    if not joint_count:
+        return -1.0
+    joint = joint_count / units
+    return np.log(joint / ((left_count / units) * (right_count / units))) / -np.log(joint)
+
+
+def topic_entropy(weights):
+    """Shannon / log(K) sobre pesos NMF normalizados, no incertidumbre de clasificación."""
+    # Conservamos el epsilon histórico para mezclas. Una sola componente da cero
+    # exacto; sin masa no existe distribución y la entropía es indefinida.
+    positive = weights > 0
+    values = -np.where(positive, weights * np.log(weights + 1e-15), 0).sum(axis=1) / np.log(weights.shape[1])
+    support = positive.sum(axis=1)
+    return np.where(support == 0, np.nan, np.where(support == 1, 0.0, values.clip(0, 1)))
+
+
 def log_odds(matrix, mask_a, mask_b, names, label_a, label_b, top=500):
+    # [Adaptación] Monroe, Colaresi y Quinn (2008), doi:10.1093/pan/mpn018.
+    # No es el prior por defecto de tidylo: aquí el fondo es A+B, con +1 por
+    # característica y masa fija 1000. Los totales cuentan n-gramas solapados.
+    # La varianza aproximada estandariza el ranking; z no es una prueba por reunión.
     ca = np.asarray(matrix[mask_a].sum(axis=0)).ravel()
     cb = np.asarray(matrix[mask_b].sum(axis=0)).ravel()
     corpus = ca + cb
@@ -184,6 +207,8 @@ def log_odds(matrix, mask_a, mask_b, names, label_a, label_b, top=500):
 
 def export_council_comparisons(universes, out):
     """Igual peso por consejero y reunión. Cohorte fija en los dos universos."""
+    # [FASE_2] Centrado excluyendo al propio consejero. No es un modelo de efectos
+    # fijos: cambia el conjunto de pares. El corte de 100 es descriptivo.
     full = universes["todas_las_intervenciones"]
     counts = full.loc[full.tipo_actor.eq("miembro_consejo"), "actor"].value_counts()
     cohort = sorted(counts[counts >= 100].index)
@@ -267,6 +292,7 @@ def export_indices(data, out):
 
 def agreement_type(texts):
     """Solo fórmulas de votación asociadas a una decisión institucional de TPM."""
+    # [FASE_2] Heurística textual conservadora, no certificación de la modalidad.
     signals = set()
     for text in texts:
         for sentence in re.split(r"[.!?;]\s+", normalize_text(text)):
@@ -630,6 +656,7 @@ def export_actor_indices(valid, out):
 
 
 def export_radar(valid, topic_assignment, out):
+    # [FASE_2] Selección interpretativa posterior al NMF, no dimensiones aprendidas por separado.
     radar_axes = {
         "actividad_demanda_ciclo": ["tema_nmf_01"],
         "mercado_laboral_empleo": ["tema_nmf_02"],
@@ -666,6 +693,7 @@ def export_radar(valid, topic_assignment, out):
     ) & radar_long.n_intervenciones.ge(100)
     radar_long["puntaje_fifa_percentil_0_100"] = np.nan
     for _axis, group in radar_long[radar_long.muestra_apta_radar].groupby("eje_radar"):
+        # [FASE_2] Rango medio reescalado por los extremos (n−1), no rank(pct=True).
         ranks = group.indice_especializacion_base100.rank(method="average")
         radar_long.loc[group.index, "puntaje_fifa_percentil_0_100"] = 100 * (ranks - 1) / (len(group) - 1)
     radar_long["componentes_nmf"] = radar_long.eje_radar.map(lambda axis: "|".join(radar_axes[axis]))
@@ -790,24 +818,20 @@ def run(out=OUT, overwrite=False):
         redundancy = float((similarity.sum() - k) / (k * (k - 1)))
         top_indices = [component.argsort()[-10:] for component in model.components_]
         diversity = len(set(np.concatenate(top_indices))) / (10 * k)
+        # [Adaptación] NPMI de Bouma (2009) sobre presencia binaria en la unidad
+        # completa, 45 pares por tema. Cero conjunto -> −1, sin epsilon de Gensim.
+        # Diversidad: fracción de términos únicos; redundancia: coseno fuera de diagonal.
         npmi = []
         n_docs = matrix.shape[0]
         for indices in top_indices:
             for left_pos, left in enumerate(indices):
                 for right in indices[left_pos + 1 :]:
                     cooccurrence = binary[:, left].multiply(binary[:, right]).getnnz()
-                    if cooccurrence:
-                        p_pair = cooccurrence / n_docs
-                        npmi.append(
-                            np.log(
-                                p_pair
-                                / ((document_frequency[left] / n_docs) * (document_frequency[right] / n_docs))
-                            )
-                            / (-np.log(p_pair))
-                        )
-                    else:
-                        npmi.append(-1.0)
+                    npmi.append(normalized_pmi(
+                        document_frequency[left], document_frequency[right], cooccurrence, n_docs
+                    ))
         p = prevalence / prevalence.sum()
+        # [Adaptación] Número efectivo exp(H) de las prevalencias (Hill, orden 1).
         effective = float(np.exp(-(p * np.log(p + 1e-15)).sum()))
         return {
             "error_reconstruccion": float(model.reconstruction_err_),
@@ -820,6 +844,9 @@ def run(out=OUT, overwrite=False):
             "filas_vector_cero": int((totals.ravel() == 0).sum()),
         }
 
+    # [Biblioteca] sklearn NMF regularizado, no las actualizaciones multiplicativas
+    # de Lee y Seung. [FASE_2] Estabilidad = media de dos alineaciones óptimas
+    # por coseno (SciPy); mismas filas, no estabilidad fuera de muestra.
     for k in candidate_ks:
         model = NMF(
             n_components=k,
@@ -998,9 +1025,7 @@ def run(out=OUT, overwrite=False):
     topic_assignment["peso_topico_2"] = doc_weights[np.arange(len(valid)), top_order[:, 1]]
     for rank in (1, 2):
         topic_assignment.loc[topic_assignment[f"peso_topico_{rank}"].eq(0), f"topico_modelo_{rank}"] = None
-    topic_assignment["entropia_topicos"] = -(
-        np.where(doc_weights > 0, doc_weights * np.log(doc_weights + 1e-15), 0).sum(axis=1)
-    ) / np.log(n_topics)
+    topic_assignment["entropia_topicos"] = topic_entropy(doc_weights)
     for index, topic_id in enumerate(topic_ids):
         topic_assignment[f"peso_{topic_id}"] = doc_weights[:, index]
     topic_assignment.to_csv(out / "asignacion_topicos_modelo_nmf.csv", index=False, lineterminator="\n")
@@ -1317,6 +1342,7 @@ def run(out=OUT, overwrite=False):
     names = vector.get_feature_names_out()
     actor_vocab = []
     actor_frequency = []
+    # [FASE_2] min_df se aplica antes del filtro temático; los conteos y el prior, después.
     substantive_mask = ~valid.topico_humano.isin(
         ["apertura_cierre", "acuerdo_comunicado", "decision_tpm"]
     ).to_numpy()
