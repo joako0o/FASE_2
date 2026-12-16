@@ -1,5 +1,5 @@
 {
-  "objetivo": "Tarjeta tipo FIFA de énfasis temático relativo, no habilidad ni calidad",
+  "objetivo": "Perfil de énfasis temático relativo, no habilidad ni calidad",
   "ejes_componentes_nmf": {
     "actividad_demanda_ciclo": [
       "tema_nmf_01"
@@ -22,7 +22,7 @@
       "tema_nmf_12"
     ]
   },
-  "alternativa_k6_evaluada": "radar_nmf_k6_prueba.csv; descartada como principal porque mezcla tres ejes económicos con estructura/decisión y tiene concentración excesiva",
+  "alternativa_k6_evaluada": "segmentacion_nmf_k6_topicos.csv; descartada como principal porque mezcla tres ejes económicos con estructura/decisión y tiene concentración excesiva",
   "componentes_excluidos": [
     "tema_nmf_04",
     "tema_nmf_05",

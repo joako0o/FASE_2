@@ -1,8 +1,8 @@
 # Clasificación de postura monetaria del Banco Central de Chile
 
-Proyecto final y condensado para clasificar intervenciones de actas BCCh de **2005–2015** como `hawkish`, `dovish` o `neutral`.
+Análisis de **9.725 intervenciones en 132 reuniones (2005–2015)** del Banco Central de Chile. El proyecto clasifica la orientación monetaria del texto registrado en las actas, describe su evolución y compara el énfasis temático de los participantes.
 
-## Resultado final
+## Resultados y alcance
 
 El modelo formal es **W+C+600**: TF-IDF de palabras y caracteres, regresión logística en dos etapas y voto de cinco miembros agrupados. En la evaluación ciega agrupada obtuvo:
 
@@ -11,6 +11,19 @@ El modelo formal es **W+C+600**: TF-IDF de palabras y caracteres, regresión log
 | 0,8562 | 0,7463 | 0,6632 | 0,7111 | 0,6154 | 0,7619 | 43/299 |
 
 Superó de forma robusta al modelo anterior C+89. El análisis factorial mostró que la mayor parte de la mejora proviene de las 600 anotaciones adicionales; el aporte incremental de caracteres frente a C+600 es pequeño e incierto. Esta distinción está preservada en la documentación.
+
+El gold es una muestra enriquecida, no una muestra de prevalencia natural. Las 299 decisiones evaluables se distribuyen en 33 reuniones excluidas del ajuste final, con exposición histórica durante el desarrollo. La concordancia con el gold no mide acuerdo entre personas independientes.
+
+### Orientación monetaria
+
+| Universo | H | D | N | Total | Predicciones | Cobertura H/D |
+|---|---:|---:|---:|---:|---:|---:|
+| Todas H/D/N |499|360|8865|9724|7829|8,83 %|
+| H/D/N con relevancia 1 |499|360|6954|7813|6179|10,99 %|
+
+Los [resultados por año](resultados/analisis_descriptivo/orientacion_anio.csv), reunión, actor y actor–año contienen ambos universos en `orientacion_*.csv`. La primera vista describe todas las intervenciones analizables; la segunda condiciona a relevancia 1. De 7.814 relevantes, una carece de postura decidible. Las 1.911 irrelevantes ya figuraban como neutrales. Los archivos `indices_*`, los tópicos y el léxico utilizan el universo completo H/D/N.
+
+Cada intervención pesa igual. Los conteos separan entrenamiento, gold y predicción. En 103 reuniones hay menos de diez casos direccionales (`balance_inestable`); es una advertencia descriptiva, no una prueba estadística. Ni las intervenciones de una misma reunión ni las distintas fuentes de etiquetas deben tratarse como muestras independientes.
 
 ## Estructura
 
@@ -33,7 +46,7 @@ Superó de forma robusta al modelo anterior C+89. El análisis factorial mostró
 ├── docs/
 │   ├── CODEBOOK.md                   Criterios formales de postura H/D/N
 │   ├── METODOLOGIA_Y_BENCHMARK.md    Pipeline W+C+600, análisis factorial y benchmark
-│   └── RESULTADOS_LIMITACIONES.md    Tópicos NMF K=14, dinámica y límites inferenciales
+│   └── RESULTADOS_LIMITACIONES.md    Evaluación, alcance y límites inferenciales
 ├── scripts/
 │   ├── modelo_final.py
 │   ├── analisis_resultados.py
@@ -49,74 +62,32 @@ Python 3.11 recomendado:
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/modelo_final.py verificar
-.venv/bin/python scripts/modelo_final.py predecir data/corpus_bcch_2005_2015.csv predicciones_corpus.csv --cargar-modelos modelos/wc600
-.venv/bin/python scripts/analisis_resultados.py
 .venv/bin/python scripts/preparar_datos_web.py --sobrescribir
+.venv/bin/python -m unittest discover -s tests
 ```
 
-Los modelos ajustados están guardados en `modelos/wc600/`; no es necesario reentrenarlos para una nueva predicción. Los agregados con y sin neutrales, tópicos, actores y léxico están en `resultados/analisis_descriptivo/`.
-
-En Windows, usar `.venv\Scripts\python.exe`. El comando de predicción entrena los cinco miembros con parámetros congelados y crea un CSV nuevo; nunca sobrescribe una salida existente.
+Las tablas analíticas se incluyen listas para usar. Para reconstruirlas desde la clasificación publicada, ejecute `python scripts/analisis_resultados.py --sobrescribir` antes de generar la web. Esta operación reajusta NMF y reemplaza los agregados. Para predecir sin reentrenar: `python scripts/modelo_final.py predecir data/corpus_bcch_2005_2015.csv predicciones_corpus.csv --cargar-modelos modelos/wc600`.
 
 ## Clasificación completa disponible
 
 El modelo ya fue ejecutado sobre las 9.725 intervenciones. El resultado está en `resultados/clasificacion_wc600_9725.csv`, con las cinco predicciones individuales, el voto final, el rol de cada fila y señales de acuerdo entre miembros. También conserva `pred_relevancia_v3`, `prob_relevancia_no_calibrada` y `acuerdo_relevancia_miembros`, lo que permite filtrar relevancia sin inferirla desde H/D/N. `resultados/resumen_clasificacion.json` contiene distribuciones y conteos por año.
 
-## Objetivo sustantivo y por qué se solicitaron datos de actores
-
-La clasificación H/D/N no era el producto final por sí sola. El plan histórico definió dos resultados principales:
-
-1. construir una serie 2005–2015 de postura agregada del Consejo y contrastarla con la TPM;
-2. estudiar cómo se forma esa postura a través de los participantes: especialización temática, posiciones persistentes o coyunturales, convergencia, disenso y afinidad.
-
-Por eso se solicitaron nombres, cargos y metadatos de actores. El propósito era distinguir quién habla, en qué calidad y durante qué mandato, en vez de tratar todas las intervenciones como si provinieran de un único actor. Los productos previstos son:
-
-- **perfil temático:** distribución de las intervenciones en seis ejes auditados —actividad/demanda/ciclo, mercado laboral/empleo, inflación/expectativas/meta, entorno externo/commodities/economías, tipo de cambio real/nominal y tasas de interés/plazos— para un radar comparativo;
-- **vocabulario distintivo:** palabras y expresiones sobrerrepresentadas por actor mediante log-odds con prior informativo;
-- **serie individual:** evolución del puntaje $s_{it}=P(H)-P(D)$ de cada actor y media móvil de 12 meses;
-- **postura estructural y coyuntural:** descomposición
-
-$$
-s_{it}=\alpha_i+\beta_i\,ciclo_t+\varepsilon_{it},
-$$
-
-  donde $\alpha_i$ representa la inclinación media persistente del actor y $\beta_i$ su sensibilidad al ciclo común. Esta interpretación solo es válida con cobertura temporal suficiente y controles adecuados;
-- **matriz de votos:** voto explícito por reunión y actor, con dirección, magnitud, fuente y confianza. Los votos deben extraerse del texto; una predicción de tono no equivale automáticamente a un voto;
-- **convergencia dentro de la reunión:** si $s_{i,t}^{primera}$ y $s_{i,t}^{ultima}$ son los puntajes de la primera y última intervención pertinente y $d_t$ representa la decisión final:
-
-$$
-Convergencia_{it}=|s_{i,t}^{primera}-d_t|-|s_{i,t}^{ultima}-d_t|.
-$$
-
-  Un valor positivo indica acercamiento al resultado final durante la reunión;
-- **disenso:** distancia entre el puntaje del actor y el consenso de su reunión:
-
-$$
-Disenso_{it}=|s_{it}-\bar{s}_t|;
-$$
-
-- **red de afinidad:** para cada par de actores, proporción de votos coincidentes o correlación de sus puntajes en reuniones compartidas. Esto permite explorar coaliciones y la posición del Presidente;
-- **controles biográficos e institucionales:** mandato, presidencia o vicepresidencia, autoridad nominadora, formación y trayectoria profesional, siempre que existan fuentes verificables.
-
-Convergencia, disenso y afinidad deben restringirse a miembros comparables del Consejo y reuniones con solapamiento suficiente. Staff, ministros y la fila institucional “Consejo del Banco Central de Chile” no deben mezclarse automáticamente con consejeros individuales.
+## Actores y decisiones
 
 Actualmente `resultados/analisis_descriptivo/indices_por_actor.csv` contiene el primer perfil cuantitativo: intervenciones, H/D/N, tono general, balance, cobertura y score continuo medio para 55 actores. `data/actores_metadata.csv` recupera la tabla histórica de nombres, cargos y fechas observadas, pero debe tratarse como **incompleta**: solo tres filas tenían verificación externa y los campos de nominación, formación y trayectoria permanecían vacíos. No se deben completar automáticamente ni usar como controles hasta documentarlos con fuentes confiables.
 
-Estos resultados estaban destinados a tablas para investigación, visualizaciones tipo radar/red y eventualmente un *scrollytelling* y un paper. El detalle se encontraba en el antiguo `PLAN.md`, no en el README histórico de manera suficiente; se incorpora aquí para que no vuelva a perderse durante la condensación.
+El registro de acuerdos y votos es una **extracción textual exploratoria**, no una votación individual certificada. `base_votos_acta_actor.csv` conserva la acción extraída, la inferencia por unanimidad, la revisión asistida, las cantidades de origen y las finales. Las columnas `fuente_magnitud_pb` y `fuente_tpm_objetivo` distinguen extracción, revisión, cálculo e imputación. Mantener implica 0 pb; bajar **a** 50 pb indica un nivel de 0,50 %, distinto de bajar **en** 50 pb. Si hay cambio individual y TPM previa, se calcula el objetivo antes de recurrir al acuerdo. La consistencia aritmética no demuestra la corrección del voto.
 
-## Análisis rápido de actores
+La base reúne **649 pares reunión–consejero**: 516 acciones se extrajeron de formulaciones explícitas de voto, 87 se infirieron separadamente porque el acta declara unanimidad y 45 se resolvieron mediante revisión textual asistida documentada en `data/revision_votos_actores.csv`. Solo quedó un caso como `no_extraido`: Sebastián Claro en noviembre de 2009, porque su intervención discute la salida de la FLAP pero no formula inequívocamente su acción sobre la TPM. Los 132 acuerdos institucionales tienen acción y TPM objetivo: 80 mantenciones, 35 alzas y 17 bajas. Hay nueve votos cuya acción final difiere del acuerdo, candidatos naturales a disenso. Toda extracción conserva fragmento, texto, criterio y procedencia; `voto_accion` nunca mezcla inferencias, `voto_accion_con_inferencia` añade solo unanimidad y `voto_accion_final` incorpora además la revisión asistida. Ninguna revisión asistida debe presentarse como validación humana. Las tendencias anuales tampoco separan inclinación personal del ciclo macroeconómico o del cambio en composición temática; `variacion_anual_por_actor.csv` es descriptivo, no la estimación de $\alpha_i$ y $\beta_i$.
 
-Se recuperaron `orden_habla` y `subindice` para las 9.725 filas, verificando correspondencia exacta de ID y texto con la fuente histórica. El análisis reproducible de `scripts/analisis_resultados.py` ahora entrega:
+## Tablas descriptivas
 
 - `indices_por_tipo_y_actor.csv` e `indices_actor_por_anio.csv`: H/D/N, tono general, balance, cobertura y score medio, separando `miembro_consejo`, `staff_tecnico`, `hacienda_gobierno` y `consejo_institucional`;
 - `variacion_anual_por_actor.csv`: primer y último score anual, cambio, mínimo, máximo, rango y pendiente descriptiva para actores con al menos 20 intervenciones y dos años;
-- `topicos_por_actor.csv`: frecuencia, proporción y ranking de los 13 tópicos **anotados históricamente por la persona investigadora**; no es una detección del modelo;
 - `topicos_modelo_nmf.csv`, `asignacion_topicos_modelo_nmf.csv` y `topicos_modelo_por_{reunion,anio,actor}.csv`: patrones temáticos descubiertos de forma no supervisada exclusivamente desde el texto, sin entregar `topico_humano` ni `keywords_humano` al modelo;
 - `vocabulario_{frecuente,distintivo}_por_actor.csv`: 20 n-gramas sustantivos por actor con al menos 20 intervenciones sustantivas; el segundo usa log-odds contra el resto;
-- `candidatos_votos_explicitos.csv` y `matriz_votos_candidatos.csv`: detección por expresiones como “vota” o “voto”, extracción de acción, magnitud, TPM objetivo y sesgo, siempre con estado de validación;
 - `acuerdo_consejo_por_reunion.csv`: acción, magnitud, TPM objetivo, unanimidad/mayoría y texto fuente del acuerdo institucional para las 132 reuniones;
 - `base_votos_acta_actor.csv`: base larga reunión–consejero que une cada voto individual con el acuerdo del Consejo y conserva texto, procedencia e inferencias separadas;
-- `decision_institucional_proxy.csv`, `convergencia_actor_reunion_proxy.csv` y `convergencia_resumen_actor_proxy.csv`: proxy exploratorio de acercamiento dentro de cada reunión.
 
 ### Lectura rápida de resultados
 
@@ -130,9 +101,9 @@ Para responder una pregunta distinta se ajustó un modelo **NMF no supervisado**
 
 #### Selección de la segmentación y prueba K=6
 
-Ya no se supone que 14 sea correcto por definición. `segmentacion_nmf_benchmark.csv` compara $K=6,8,10,12,14,16,18,20,22,24$ mediante error de reconstrucción, coherencia NPMI, diversidad de términos, redundancia coseno, estabilidad entre inicializaciones y concentración de prevalencia. También se contrastan oración, intervención y actor–reunión en `segmentacion_nmf_unidades.csv`.
+`segmentacion_nmf_benchmark.csv` compara $K=6,8,10,12,14,16,18,20,22,24$ mediante error de reconstrucción, coherencia NPMI, diversidad de términos, redundancia coseno, estabilidad entre inicializaciones y concentración de prevalencia. También se contrastan oración, intervención y actor–reunión en `segmentacion_nmf_unidades.csv`.
 
-K=6 obtiene la mayor coherencia NPMI (0,350) y estabilidad prácticamente perfecta, pero un solo componente concentra 46,1% de la masa temática. Sus seis componentes son: actividad/crecimiento; División Estudios/estructura; inflación mezclada con tipo de cambio; política monetaria genérica; Estados Unidos/internacional; y puntos base. Por tanto, solo unos tres son dominios económicos sustantivos comparables y los seis no funcionan como seis atributos FIFA. La prueba completa y el radar directo K=6 se preservan en `segmentacion_nmf_k6_topicos.csv` y `radar_nmf_k6_prueba*.csv`; no se oculta el resultado negativo.
+K=6 obtiene la mayor coherencia NPMI (0,350) y estabilidad prácticamente perfecta, pero un solo componente concentra 46,1% de la masa temática. Sus seis componentes son: actividad/crecimiento; División Estudios/estructura; inflación mezclada con tipo de cambio; política monetaria genérica; Estados Unidos/internacional; y puntos base. Por tanto, solo unos tres son dominios económicos sustantivos comparables. Véase `segmentacion_nmf_k6_topicos.csv`.
 
 K=14 mantiene estabilidad de 0,99999, diversidad top-10 de 0,979 y reduce la prevalencia máxima a 14,8%; además es el primer candidato que separa de manera simultánea actividad, trabajo, inflación, commodities, tipo de cambio y tasas. K=16 pierde estabilidad relativa (0,961) y K=18 reduce diversidad (0,956). La extensión confirma la fragmentación: K=20 baja a 0,930 de diversidad y 0,946 de estabilidad; K=22 a 0,918 y 0,926; K=24 recupera estabilidad, pero la diversidad cae a 0,913 y divide actividad/crecimiento, inflación/expectativas, horizontes de tasas y escenario externo en pares parcialmente solapados. El error de reconstrucción mejora mecánicamente —solo 1,1% de K=6 a K=14 y 2,0% hasta K=24—, por lo que no se utilizó solo.
 
@@ -142,7 +113,7 @@ La auditoría de `auditoria_nombres_topicos_nmf.csv` contrasta los 20 términos 
 
 NMF permite mezclas: cada intervención conserva pesos para los 14 componentes, además del primero y segundo más fuertes y una medida de entropía. Por eso estos resultados deben describirse como **tópicos del modelo NMF**, no como tópicos de W+C+600: W+C+600 clasifica postura H/D/N y nunca fue entrenado para detectar temas.
 
-### Diseño preservado para tarjetas tipo FIFA
+### Perfiles temáticos relativos
 
 `radar_tematico_actores.csv`, su versión ancha y `radar_tematico_metodo.json` dejan calculado y documentado un radar de seis ejes con nombres auditados: actividad/demanda/ciclo; mercado laboral/empleo; inflación/expectativas/meta; entorno externo/commodities/economías; tipo de cambio real/nominal; y tasas de interés/plazos. Se excluyen los componentes técnicos, institucionales, temporales y de presentación; también decisión/acuerdo de TPM por circularidad y magnitudes en puntos base porque mezcla cambios de TPM con spreads y CDS.
 
@@ -153,10 +124,6 @@ Para cada eje se suman sus pesos NMF, se promedian por actor, se renormalizan en
 Los mismos seis ejes se agregan en `evolucion_topicos_modelo_por_reunion.csv` y `evolucion_topicos_modelo_anual.csv`, de modo que las tarjetas y la serie temporal usen exactamente la misma definición. La tabla por reunión contiene las 132 actas × 6 ejes, proporción condicionada a esos ejes, índice contra el corpus, ranking, media móvil retrospectiva de 12 reuniones y cambio contra doce reuniones antes. `evolucion_topicos_modelo_resumen.csv` registra extremos y pendiente descriptiva; el método queda congelado en JSON.
 
 La evolución anual muestra patrones plausibles, no monotónicos: actividad/demanda/ciclo alcanza su máximo en 2009 (24,7% de los seis ejes) después de su mínimo de 2008 (16,4%); entorno externo/commodities/economías culmina en 2011 (38,0%); inflación/expectativas/meta cae a un mínimo en 2013 (8,6%) y llega a su máximo en 2015 (13,9%); tipo de cambio real/nominal alcanza su máximo en 2010 (12,6%); y tasas de interés/plazos pierde participación desde 12,2% en 2005 a 7,8% en 2015. Mercado laboral/empleo resulta comparativamente estable. Son cambios en atención textual relativa, no medidas directas de importancia económica ni efectos causales.
-
-La comparación de primera versus última intervención direccional pertinente produjo solo **39 pares actor-reunión** con al menos dos intervenciones antes de la decisión institucional. En conjunto, la distancia media al proxy final bajó de 0,564 a 0,541: convergencia media 0,0227, mediana 0,0513 y acercamiento en 61,5% de los pares. Solo José De Gregorio y Rodrigo Vergara alcanzaron 11 reuniones cada uno: De Gregorio tuvo convergencia media 0,100 y acercamiento en 9/11; Vergara, 0,0246 y 7/11. Los demás actores tienen cuatro reuniones o menos y **no deben rankearse**. La evidencia sugiere un acercamiento débil en esta muestra seleccionada, pero no permite concluir un patrón general.
-
-La restricción es sustantiva: la decisión proxy es la última fila institucional `Consejo del Banco Central de Chile` clasificada en cada reunión (132/132; 107 N, 18 H y 7 D), no un voto observado. Para reemplazarla progresivamente se construyó `base_votos_acta_actor.csv`, con **649 pares reunión–consejero**: 516 acciones se extrajeron de formulaciones explícitas de voto, 87 se infirieron separadamente porque el acta declara unanimidad y 45 se resolvieron mediante revisión textual asistida documentada en `data/revision_votos_actores.csv`. Solo quedó un caso como `no_extraido`: Sebastián Claro en noviembre de 2009, porque su intervención discute la salida de la FLAP pero no formula inequívocamente su acción sobre la TPM. Los 132 acuerdos institucionales tienen acción y TPM objetivo: 80 mantenciones, 35 alzas y 17 bajas. Hay nueve votos cuya acción final difiere del acuerdo, candidatos naturales a disenso. Toda extracción conserva fragmento, texto, criterio y procedencia; `voto_accion` nunca mezcla inferencias, `voto_accion_con_inferencia` añade solo unanimidad y `voto_accion_final` incorpora además la revisión asistida. Ninguna revisión asistida debe presentarse como validación humana. Las tendencias anuales tampoco separan inclinación personal del ciclo macroeconómico o del cambio en composición temática; `variacion_anual_por_actor.csv` es descriptivo, no la estimación de $\alpha_i$ y $\beta_i$.
 
 ## Fórmulas y procedimiento de cálculo
 
@@ -326,12 +293,7 @@ Además se reportan $H/T$, $D/T$, $N/T$ y la media del puntaje continuo $s_i$. S
 
 ### 9. Palabras y n-gramas descriptivos
 
-El análisis léxico usa `CountVectorizer`, minúsculas, normalización de acentos, n-gramas de una a cuatro palabras y `min_df=5`. Para la tabla global se exige además presencia en al menos tres reuniones. Se registran:
-
-- ocurrencias totales;
-- número de intervenciones que contienen la expresión;
-- número de reuniones que la contienen;
-- una tabla cruda y otra de contenido que filtra palabras funcionales y fórmulas institucionales.
+El léxico utiliza `CountVectorizer` con minúsculas, normalización de acentos, n-gramas de una a cuatro palabras y `min_df=5`. Se excluyen apertura/cierre, acuerdo/comunicado y decisión TPM para comparar actores con al menos veinte intervenciones sustantivas.
 
 Los términos distintivos se estiman mediante log-odds con prior informativo. Para término $j$, grupos A y B y conteos $c_{Aj},c_{Bj}$:
 
@@ -348,11 +310,11 @@ $$
 z_j=\frac{\delta_j}{\sqrt{1/(c_{Aj}+\alpha_j)+1/(c_{Bj}+\alpha_j)}}.
 $$
 
-Se producen dos contrastes: H frente a D y direccional H/D frente a N. Los resultados son asociaciones descriptivas, no reglas causales de etiquetado.
+El contraste compara cada actor con el resto. Es una asociación descriptiva, no una regla causal de etiquetado.
 
-### 10. Tópicos humanos, tópicos del modelo y embeddings
+### 10. Tópicos del modelo
 
-`topico_humano` y `keywords_humano` son anotaciones históricas preservadas en el corpus. Los archivos `indices_por_topico.csv`, `indices_por_keywords.csv`, `mix_topicos_por_anio.csv` y `topicos_por_actor.csv` se calculan directamente desde esas columnas y, por tanto, **no son temas descubiertos por W+C+600**.
+`topico_humano` y `keywords_humano` son anotaciones históricas y no se usan para ajustar NMF.
 
 El análisis independiente NMF forma una matriz TF-IDF de oraciones con n-gramas de una y dos palabras, `min_df=12`, `max_df=0,5` y máximo 20.000 características. Tras el benchmark de diez valores de $K$ y tres unidades textuales, se seleccionan 14 componentes sobre oraciones. Con inicialización `nndsvda` y semilla 20260918, factoriza aproximadamente:
 
@@ -360,7 +322,7 @@ $$
 X\approx WH,\qquad W\ge 0,\quad H\ge 0,
 $$
 
-donde cada fila de $W$ contiene los pesos temáticos y cada fila de $H$ los pesos de términos de un componente. Los pesos por intervención se normalizan para sumar uno; el tópico dominante es el de mayor peso. Este ajuste usa texto, no las columnas humanas, y es exploratorio: el número de componentes y el preprocesamiento siguen siendo decisiones metodológicas, y los términos requieren interpretación posterior.
+donde cada fila de $W$ contiene los pesos temáticos y cada fila de $H$ los pesos de términos de un componente. Cuando hay masa positiva, los pesos suman uno y el tópico dominante es el de mayor peso. Las 80 intervenciones sin masa no tienen tópico dominante. Este ajuste usa texto, no las columnas humanas, y es exploratorio: el número de componentes y el preprocesamiento siguen siendo decisiones metodológicas, y los términos requieren interpretación posterior.
 
 No se generaron embeddings densos. NMF usa la matriz TF-IDF dispersa y no forma parte del clasificador formal W+C+600.
 
@@ -372,16 +334,8 @@ El explorador puede filtrar por reunión, actor, tipo de actor, relevancia, orie
 
 La estructura por quintiles describe la posición dentro del acta publicada, no duración ni tiempo de palabra. Las actas deben presentarse como **secuencias de intervenciones reconstruidas desde el registro institucional**, nunca como transcripciones estenográficas. El paquete tampoco autoriza inferencias de habilidad, personalidad permanente, persuasión, influencia o causalidad.
 
-## Lectura recomendada
+## Documentación
 
-1. [`docs/METODOLOGIA_MODELO.md`](docs/METODOLOGIA_MODELO.md)
-2. [`docs/RESULTADOS_Y_ROBUSTEZ.md`](docs/RESULTADOS_Y_ROBUSTEZ.md)
-3. [`docs/BENCHMARK_MODELOS.md`](docs/BENCHMARK_MODELOS.md)
-4. [`docs/CODEBOOK_ETIQUETADO.md`](docs/CODEBOOK_ETIQUETADO.md)
-5. [`docs/OBJETIVOS_ANALISIS.md`](docs/OBJETIVOS_ANALISIS.md)
-
-## Límites
-
-La evaluación ciega es una muestra enriquecida como desafío y no estima prevalencia natural. Sus reuniones fueron excluidas del ajuste prospectivo, pero habían aparecido durante el desarrollo histórico. Una anotación no decidible fue excluida, dejando 299 casos evaluables. No se debe reutilizar este conjunto para seleccionar nuevas variantes.
-
-El historial Git conserva todas las auditorías, experimentos y scripts eliminados durante la condensación. El último estado previo a ella es el commit `7aa63cc`.
+- [Criterios de etiquetado](docs/CODEBOOK.md)
+- [Método y comparación de modelos](docs/METODOLOGIA_Y_BENCHMARK.md)
+- [Resultados y límites de interpretación](docs/RESULTADOS_LIMITACIONES.md)

@@ -4,7 +4,7 @@ Paquete generado por `scripts/preparar_datos_web.py`. No editar los JSON manualm
 
 - `resumen.json`: cifras canónicas del corpus.
 - `metodologia.json`: definiciones y advertencias obligatorias.
-- `series_generales.json`: orientación, tópicos y decisiones por año.
+- `series_generales.json`: `orientacion_anual` (todas), `orientacion_por_universo` (todas y relevantes), tópicos y decisiones por año.
 - `topicos.json`: 14 componentes auditados y cruce blando con H/D/N.
 - `estructura_actas.json`: distribución por quintil documental.
 - `actores.json`: perfiles, radar, tópicos, léxico y serie anual.

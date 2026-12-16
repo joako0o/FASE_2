@@ -129,7 +129,7 @@ class TestProyectoEsencial(unittest.TestCase):
 
     def test_readme_documenta_formulas(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        for formula in ["operatorname{tfidf}", "MacroF1", "F1_{HD}", "tono neto general", "balance direccional", "cobertura direccional", "log-odds", "bootstrap", "Convergencia_{it}", "Disenso_{it}", "s_{it}=\\alpha_i"]:
+        for formula in ["operatorname{tfidf}", "MacroF1", "F1_{HD}", "tono neto general", "balance direccional", "cobertura direccional", "log-odds", "bootstrap", "orientacion_*.csv", "fuente_magnitud_pb", "fuente_tpm_objetivo"]:
             self.assertIn(formula, text)
         with (ROOT / "data/actores_metadata.csv").open(encoding="utf-8", newline="") as f: actors = list(csv.DictReader(f))
         self.assertEqual(len(actors), 55)
@@ -143,4 +143,84 @@ class TestProyectoEsencial(unittest.TestCase):
         self.assertEqual(module.LR["C"], 2.0)
 
 
-if __name__ == "__main__": unittest.main()
+    def test_universos(self):
+        import pandas as pd
+        from scripts.analisis_resultados import OUT, LABELS, export_indices
+        from tempfile import TemporaryDirectory
+
+        data = pd.read_csv(OUT/'tabla_maestra.csv', dtype=str, keep_default_na=False)
+        valid = data[data.etiqueta_analisis.isin(LABELS)]
+        with TemporaryDirectory() as folder:
+            export_indices(data, Path(folder))
+            for dimension, keys in [('anio',['anio']), ('reunion',['meeting_id']),
+                                    ('actor',['actor']), ('actor_anio',['actor','tipo_actor','anio'])]:
+                name = f'orientacion_{dimension}.csv'
+                table = pd.read_csv(OUT/name)
+                pd.testing.assert_frame_equal(table, pd.read_csv(Path(folder)/name))
+                for u, n in [('todas_las_intervenciones',9724), ('intervenciones_relevantes',7813)]:
+                    rows = table[table.universo.eq(u)]
+                    self.assertEqual(rows.n_intervenciones.sum(), n)
+                    subset = valid if n==9724 else valid[valid.relevancia_analisis.eq('1')]
+                    counts = subset.groupby(keys+['etiqueta_analisis']).size().unstack(fill_value=0)
+                    indexed = rows.astype({k:str for k in keys}).set_index(keys).sort_index()
+                    self.assertEqual(indexed.index.tolist(),counts.index.tolist())
+                    for label in LABELS:
+                        self.assertEqual(indexed['n_'+label].tolist(),counts[label].tolist())
+                    self.assertTrue((rows.n_intervenciones==rows.n_gold_evaluacion_ciega +
+                                     rows.n_etiqueta_validada_entrenamiento+rows.n_prediccion_wc600).all())
+                    self.assertTrue(rows.loc[rows.n_direccionales.eq(0),'balance_direccional'].isna().all())
+
+    def test_extraccion_tpm(self):
+        import math
+        from scripts.analisis_resultados import action_after, OUT
+        cases = [
+            ('mantener en 0,50% anual. Otro cambio de 25 puntos base',0,.5),
+            ('bajar la TPM a 50 pb',None,.5),
+            ('reducir la tasa a su nivel mínimo de 50 puntos base',None,.5),
+            ('bajar la tasa en 50 puntos base, para dejarla en 1,25%',50,1.25),
+            ('un alza de 25 puntos base en la TPM. La inflación en 3%',25,None),
+        ]
+        for text, change, target in cases:
+            result = action_after('Vota por '+text, 'vota')
+            for field, expected in [('magnitud_pb',change),('tpm_objetivo',target)]:
+                if expected is None:
+                    self.assertTrue(math.isnan(result[field]))
+                else:
+                    self.assertEqual(result[field],expected)
+        with (OUT/'base_votos_acta_actor.csv').open(encoding='utf8') as f:
+            votes = list(csv.DictReader(f))
+        self.assertEqual(sum(r['consistencia_aritmetica']=='compatible' for r in votes),643)
+        for row in votes:
+            for prefix in ('acuerdo','voto'):
+                action = row['acuerdo_accion' if prefix=='acuerdo' else 'voto_accion_final']
+                magnitude = row[prefix+'_magnitud_pb_final']
+                target = row['acuerdo_tpm_objetivo' if prefix=='acuerdo' else 'voto_tpm_objetivo_final']
+                if action=='mantener':
+                    self.assertEqual(float(magnitude),0)
+                if row['acuerdo_tpm_previa'] and action!='no_extraido':
+                    delta = float(magnitude)*{'subir':1,'bajar':-1,'mantener':0}[action]
+                    self.assertAlmostEqual(float(target),float(row['acuerdo_tpm_previa'])+delta/100)
+        targets = {(r['meeting_id'],r['actor']):r['voto_tpm_objetivo_final'] for r in votes}
+        self.assertEqual(float(targets['RPM-2009-02-12','Sebastián Claro Edwards']),5.25)
+        self.assertEqual(float(targets['RPM-2011-05-12','Manuel Marfán Lewis']),4.75)
+        self.assertEqual(float(targets['RPM-2005-11-10','María Elena Ovalle Molina']),4.50)
+
+    def test_temas_y_web(self):
+        web = ROOT/'datos_web'
+        series = json.loads((web/'series_generales.json').read_text())['orientacion_por_universo']
+        self.assertEqual(len(series),22)
+        no_mass = 0
+        for path in (web/'actas').glob('20??.json'):
+            for m in json.loads(path.read_text())['reuniones']:
+                for r in m['intervenciones']:
+                    if not any(r['nmf']['pesos']) and r['orientacion']!='ND':
+                        no_mass += 1
+                        self.assertIsNone(r['nmf']['principal'])
+        self.assertEqual(no_mass,80)
+        for dimension in ['actor','anio','reunion']:
+            with (ROOT/f'resultados/analisis_descriptivo/topicos_modelo_por_{dimension}.csv').open(encoding='utf8') as f:
+                self.assertEqual(sum(int(r['n_dominante']) for r in csv.DictReader(f)),9724-no_mass)
+
+
+if __name__ == '__main__':
+    unittest.main()
