@@ -5,7 +5,7 @@
     "data/entrenamiento_wc600.csv": "573bea960318d4e1a58cb92f69f93708385ac0166570c2be7cada01f2063d0a2",
     "data/evaluacion_ciega_gold.csv": "7bed0b10c13d94e3b54d85f3f6ab7c6da6686c0e2fb9212ebd88efad1879b9d4",
     "data/revision_votos_actores.csv": "99129ef26144683c1fb4a728160fac46f3517679e6e0c791db5ae1e5c4a80f8f",
-    "scripts/analisis_resultados.py": "dc391b19b49521c31ebe3f61686c7d892b3f21917140dae289e42c37c9d2e55d"
+    "scripts/analisis_resultados.py": "ce67f3a91917cb8471da3c4935fd9485a62a4cf617c294725e349c90537ae789"
   },
   "sha256_salidas": {
     "acuerdo_consejo_por_reunion.csv": "3b751c8365f3efc9f84126cbae6a287d244ad12dfd3fb05aeba7cc07e64f72a1",

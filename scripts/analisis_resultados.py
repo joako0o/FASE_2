@@ -1050,6 +1050,14 @@ def run(out=OUT, overwrite=False):
     benchmark["reduccion_error_vs_k6"] = (error_k6 - benchmark.error_reconstruccion) / error_k6
     benchmark.to_csv(out / "segmentacion_nmf_benchmark.csv", index=False, lineterminator="\n")
     compare_nmf(sentence_tfidf, topic_names, sentence_meetings, benchmark_models, out)
+    # Tras comparar coherencia, diversidad, estabilidad y separación de los seis
+    # ejes económicos, fijamos K=14 como referencia descriptiva. La elección fue
+    # multicriterio, no un óptimo automático: el pipeline usa K=14 de forma
+    # determinista y no vuelve a elegir K según los resultados de cada ejecución.
+    # Alternativas viables según el objetivo: K=6 para una síntesis más agregada,
+    # K=13 por su diversidad y K=15 por recuperar con más frecuencia el bigrama
+    # «mercado laboral» en las submuestras (5/5 frente a 3/5 con K=14).
+    # Véanse segmentacion_nmf_benchmark.csv y contraste_nmf.csv.
     n_topics = 14
     topic_model = benchmark_models[n_topics]
     doc_weights = topic_model.transform(topic_vector.transform(valid.texto))
