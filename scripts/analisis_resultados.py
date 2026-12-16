@@ -214,6 +214,27 @@ def log_odds(matrix, mask_a, mask_b, names, label_a, label_b, top=500, *, prior_
     return pd.concat([positive, negative], ignore_index=True)
 
 
+def council_fixed_effects(matrix):
+    """MCO actor + reunión. Una celda observada, un voto en el ajuste."""
+    # Frisch–Waugh–Lovell: quitar la media de reunión tanto a y como a
+    # las indicadoras de actor. Último actor de referencia; solo se publican restas.
+    row, col = np.where(matrix.notna().to_numpy())
+    design = np.eye(matrix.shape[1])[col, :-1]
+    data = np.column_stack((design, matrix.to_numpy()[row, col]))
+    groups = pd.DataFrame(data).groupby(row)
+    within = data - groups.transform('mean').to_numpy()
+    x, y = within[:, :-1], within[:, -1]
+    beta, _, rank, _ = np.linalg.lstsq(x, y, rcond=None)
+    if rank != x.shape[1]:
+        raise ValueError('Cohorte desconectada: efectos no identificados')
+    # Sandwich CR0 por reunión, sin corrección de muestra pequeña.
+    # Agrupar los scores ANTES del producto conserva covarianzas entre actores.
+    scores = pd.DataFrame(x * (y - x @ beta)[:, None]).groupby(row).sum().to_numpy()
+    influence = np.linalg.solve(x.T @ x, scores.T).T
+    return (pd.Series(np.r_[beta, 0.0], index=matrix.columns),
+            pd.DataFrame(np.pad(influence, ((0, 0), (0, 1))), columns=matrix.columns))
+
+
 def export_council_comparisons(universes, out):
     """Igual peso por consejero y reunión. Cohorte fija en los dos universos."""
     # [FASE_2] Centrado excluyendo al propio consejero. No es un modelo de efectos
@@ -238,9 +259,20 @@ def export_council_comparisons(universes, out):
         table.insert(0, "universo", universe)
         meetings.append(table)
         matrix = table.pivot(index="meeting_id", columns="actor", values="score").reindex(columns=cohort)
+        effects, influence = council_fixed_effects(matrix)
         historical = council.groupby("actor").score_hd_continuo.mean().reindex(cohort)
         for a, b in combinations(cohort, 2):
             difference = (matrix[a] - matrix[b]).dropna()
+            # No extrapolar por caminos indirectos entre mandatos sin solapamiento.
+            low = high = effect = se = np.nan
+            if len(difference):
+                effect = effects[a] - effects[b]
+                se = np.linalg.norm(influence[a] - influence[b])
+            if len(difference) >= 2:
+                # Misma semilla por par: reproducible al cambiar el orden de los pares.
+                draws = np.random.default_rng(20260918).choice(
+                    difference.to_numpy(), size=(5000, len(difference)))
+                low, high = np.quantile(draws.mean(axis=1), [0.025, 0.975])
             pairs.append(
                 dict(
                     universo=universe,
@@ -252,6 +284,10 @@ def export_council_comparisons(universes, out):
                     diferencia_historica=historical[a] - historical[b],
                     diferencia_medias_reunion=matrix[a].mean() - matrix[b].mean(),
                     diferencia_compartidas=difference.mean(),
+                    compartidas_boot_p025=low,
+                    compartidas_boot_p975=high,
+                    diferencia_efectos_fijos=effect,
+                    error_estandar_ef_cr0_reunion=se,
                 )
             )
     pd.concat(meetings).to_csv(out / "consejeros_por_reunion.csv", index=False)
@@ -694,6 +730,8 @@ def export_radar(valid, topic_assignment, out):
     corpus_total = sum(corpus_axes.values())
     corpus_share = {axis: value / corpus_total for axis, value in corpus_axes.items()}
     radar_long["proporcion_corpus"] = radar_long.eje_radar.map(corpus_share)
+    # Cociente de localización (análogo a Balassa, 1965) × 100: masa de seis
+    # ejes frente a todo el corpus, no habilidad ni comercio exterior.
     radar_long["indice_especializacion_base100"] = (
         100 * radar_long.proporcion_seis_ejes / radar_long.proporcion_corpus
     )

@@ -190,6 +190,22 @@ class TestProyectoEsencial(unittest.TestCase):
         for pair in web['comparacion_consejeros']:
             if not pair['n_compartidas']:
                 self.assertIsNone(pair['diferencia_compartidas'])
+                self.assertIsNone(pair['diferencia_efectos_fijos'])
+            else:
+                self.assertGreater(pair['error_estandar_ef_cr0_reunion'], 0)
+                self.assertLess(pair['compartidas_boot_p025'],pair['compartidas_boot_p975'])
+
+    def test_efectos_fijos(self):
+        import numpy as np
+        import pandas as pd
+        from scripts.analisis_resultados import council_fixed_effects
+        matrix = pd.DataFrame([[1., 3., np.nan], [np.nan, 7., 8.], [4., 6., 7.]], columns=list('ABC'))
+        for order in ['ABC', 'CAB']:
+            beta, influence = council_fixed_effects(matrix[list(order)])
+            self.assertAlmostEqual(beta.C-beta.A, 3.)
+            self.assertAlmostEqual(np.linalg.norm(influence.C-influence.A), 0.)
+        with self.assertRaises(ValueError):
+            council_fixed_effects(pd.DataFrame([[1.,np.nan],[np.nan,2.]]))
 
     def test_desempate(self):
         from scripts.modelo_final import vote

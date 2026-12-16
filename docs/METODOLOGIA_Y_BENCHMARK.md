@@ -121,3 +121,29 @@ Esto no demuestra que todos los transformers sean inferiores. El benchmark compl
 Los cinco miembros ajustados se conservan en `modelos/wc600/` con hashes y versiones. La clasificación completa incluye probabilidades no calibradas H/D/N y `score_hd_continuo = P(H)-P(D)`. Estas probabilidades sirven para agregación descriptiva, no deben presentarse como probabilidades calibradas.
 
 No se guardó una tabla explotada de tokens: el vocabulario, IDF y modelos persistidos contienen la representación necesaria, y las frecuencias/n-gramas agregados están en `resultados/analisis_descriptivo/`. Tampoco se generaron embeddings densos, porque no intervienen en W+C+600; quedan reservados para una hipótesis temática posterior.
+
+## Contraste de especificaciones: efectos fijos y calibración
+
+**Panel.** `diferencia_compartidas` sigue siendo el contraste descriptivo principal. `diferencia_efectos_fijos` estima α_A−α_B por mínimos cuadrados en score_it = α_i + γ_t + error_it, con una fila por consejero–reunión observado en la cohorte fija de nueve. Se absorben las reuniones restando su media al score y a cada indicadora de persona (Frisch–Waugh–Lovell). Se omite la última persona en orden alfabético; el contraste no depende de la referencia. Se exige rango completo y se dejan vacíos incluso los contrastes indirectamente identificables sin reuniones comunes. A diferencia del contraste directo, el ajuste usa también terceros y otros períodos y supone diferencias aditivas estables. No identifica preferencias causales.
+
+`error_estandar_ef_cr0_reunion` aplica el sandwich agrupado sin corrección finita: para el contraste c, norma de los valores c′(X′X)⁻¹ X_t′e_t por reunión, con X residualizada. Referencia metodológica: Cameron y Miller (2015), [A Practitioner’s Guide to Cluster-Robust Inference](https://doi.org/10.3368/jhr.50.2.317). `compartidas_boot_p025/p975` corresponden **al contraste directo**, no al modelo: percentiles de 5.000 medias de diferencias remuestreando reuniones comunes con reemplazo, semilla 20260918 por par. Ambos métodos permiten dependencia interna pero no resuelven correlación serial entre reuniones, incertidumbre del clasificador ni multiplicidad. No son pruebas para ordenar personas.
+
+De 26 pares con coincidencia temporal por universo (mínimo 18 reuniones), el signo cambia entre contraste directo y ajustado en 3 al incluir todas las intervenciones y 5 al restringir a relevantes. El rango bootstrap directo incluye cero en 11 y 13 casos respectivamente. En completas, Marshall menos De Gregorio pasa de +0,00762 a −0,02576. No se elige un método por el signo obtenido.
+
+**Especialización.** `indice_especializacion_base100` ya equivale a 100 veces el cociente de localización, análogo al índice de Balassa (1965), [DOI](https://doi.org/10.1111/j.1467-9957.1965.tb00050.x). El numerador es la fracción de masa del eje dentro de los seis ejes del perfil y el denominador la misma fracción para el corpus completo, no solo el Consejo. 150 significa 1,5 veces la proporción de referencia. No debe confundirse con el percentil del radar.
+
+### Ensayo de calibración en desarrollo, sin consultar el gold
+
+Ensayo puntual sobre `entrenamiento_wc600.csv` en orden de archivo (1.596 filas, 99 reuniones). `GroupKFold(3)` por reunión sin barajar; dentro de cada partición de desarrollo, primera división `GroupShuffleSplit(test_size=.25, random_state=20260918)` también por reunión. Tamaños ajuste/calibración/evaluación: 752/312/532, 756/309/531 y 708/355/533. Reajuste completo de los cinco miembros según sus pertenencias solo en ajuste, incluidos los vectorizadores. Se calibró el promedio p de las probabilidades finales, no las etapas individuales. Resultados agrupando las predicciones externas a cada pliegue; Brier suma tres cuadrados por fila sin dividir por tres, pérdida logarítmica natural con piso 10⁻¹⁵. Macro-F1 por argmax salvo voto.
+
+| Variante | Brier | Log loss | Macro-F1 |
+|---|---:|---:|---:|
+| Voto duro | — | — | 0,7172 |
+| Promedio sin calibrar | 0,1857 | 0,3537 | 0,7085 |
+| Temperatura | 0,1758 | 0,3042 | 0,7085 |
+| Sigmoide por clase | 0,1780 | 0,3128 | 0,7193 |
+| Isotónica por clase | 0,1823 | 0,7328 | 0,7037 |
+
+Temperatura: softmax(log(p)/T), minimización escalar acotada de la pérdida logarítmica en calibración, T entre 0,1 y 10 (ajustes 0,6211; 0,6078; 0,5425). Adaptación a probabilidades del ensemble, no logits originales de una red; antecedente [Guo et al. (2017)](https://proceedings.mlr.press/v70/guo17a.html). Sigmoide: regresión logística univariada C=1 por clase sobre logit(p_j), no Platt literal. Isotónica sobre la misma entrada con extrapolación recortada. Ambas se normalizan por fila y se conserva p si la suma es cero.
+
+Temperatura reduce ambas pérdidas sin cambiar el argmax. No se transfiere ese T a los artefactos completos: los ajustes usan menos datos, la muestra es seleccionada y no hay validación independiente nueva. La diferencia de Macro-F1 entre sigmoide y voto no acredita superioridad. Se conserva el modelo publicado y se recomienda comprobar temperatura en una muestra independiente antes de sustituir el score. Este ensayo no forma parte de la inferencia productiva.
