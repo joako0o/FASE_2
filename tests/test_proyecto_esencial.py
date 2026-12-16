@@ -238,13 +238,48 @@ class TestProyectoEsencial(unittest.TestCase):
             for field in ['magnitud','tpm_objetivo','decision_completa']:
                 self.assertEqual(web[key]['coincide_'+field], 'no')
 
+    def test_cargos_institucionales(self):
+        from scripts.analisis_resultados import actor_type, CORPUS, OUT
+        from collections import Counter
+        for title in ('Ministra de Hacienda', 'Ministro de Hacienda', 'Subsecretaria de Hacienda'):
+            for suffix in ('', ' (S)'):
+                self.assertEqual(actor_type(title + suffix), 'hacienda_gobierno')
+        for title in ('Fiscal y Ministro de Fe', 'Fiscal y Ministro de Fe (S)'):
+            self.assertEqual(actor_type(title), 'staff_tecnico')
+        with self.assertRaisesRegex(ValueError, 'Cargo sin clasificación'):
+            actor_type('Ministro sin identificar')
+        with CORPUS.open(encoding='utf8') as f:
+            titles = {r['intervencion_id']:r['cargo'] for r in csv.DictReader(f)}
+        with (OUT/'tabla_maestra.csv').open(encoding='utf8') as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(Counter(r['tipo_actor'] for r in rows), {
+            'staff_tecnico':3724, 'hacienda_gobierno':460,
+            'miembro_consejo':5038, 'consejo_institucional':503})
+        for row in rows:
+            title = titles[row['intervencion_id']]
+            self.assertEqual(row['tipo_actor'], actor_type(title))
+            self.assertEqual(row['tipo_actor']=='hacienda_gobierno', 'Hacienda' in title)
+
+    def test_dispersion_por_reunion(self):
+        from collections import defaultdict
+        from statistics import fmean, stdev
+        scores = defaultdict(lambda: defaultdict(list))
+        with (ROOT/'resultados/analisis_descriptivo/tabla_maestra.csv').open(encoding='utf8') as f:
+            for r in csv.DictReader(f):
+                if r['tipo_actor']=='miembro_consejo' and r['etiqueta_analisis']!='no_puedo_decidir':
+                    scores[r['meeting_id']][r['actor']].append(float(r['score_hd_continuo']))
+        for meeting in json.loads((self.web/'reuniones.json').read_text())['reuniones']:
+            groups = scores[meeting['meeting_id']].values()
+            self.assertEqual(meeting['n_intervenciones_dispersion'],sum(map(len,groups)))
+            self.assertAlmostEqual(meeting['dispersion_score_actores'],stdev(map(fmean,groups)),places=6)
+
     def test_perfiles_por_funcion(self):
         from collections import Counter
         profiles = json.loads((self.web/'actores.json').read_text())['actores']
         lookup = {r['perfil_id']: r for r in profiles}
-        self.assertEqual(len(lookup), 62)
+        self.assertEqual(len(lookup), 61)
         self.assertEqual(len({r['persona_id'] for r in profiles}), 55)
-        self.assertEqual(len({(r['actor'], r['tipo_actor']) for r in profiles}), 62)
+        self.assertEqual(len({(r['actor'], r['tipo_actor']) for r in profiles}), 61)
         counts = Counter()
         for path in (self.web/'actas').glob('20??.json'):
             for meeting in json.loads(path.read_text())['reuniones']:

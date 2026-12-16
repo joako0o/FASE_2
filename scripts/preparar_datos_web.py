@@ -264,7 +264,9 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
             "depende_del_acuerdo",
         ]
     )
-    council = data[data.tipo_actor.eq("miembro_consejo")]
+    council = data[
+        data.tipo_actor.eq("miembro_consejo") & data.etiqueta_analisis.isin(["hawkish", "dovish", "neutral"])
+    ]
     actor_meeting = council.groupby(["meeting_id", "actor"], as_index=False).agg(
         score_actor=("score_hd_continuo", "mean"), n_intervenciones=("intervencion_id", "size")
     )
@@ -272,6 +274,7 @@ def prepare(out=DEFAULT_OUT, overwrite=False):
         actor_meeting.groupby("meeting_id")
         .agg(
             n_actores_consejo=("actor", "nunique"),
+            n_intervenciones_dispersion=("n_intervenciones", "sum"),
             dispersion_score_actores=("score_actor", "std"),
             rango_score_actores=("score_actor", lambda values: values.max() - values.min()),
         )
@@ -459,7 +462,7 @@ Paquete generado por `scripts/preparar_datos_web.py`. No editar los JSON manualm
 - `series_generales.json`: `orientacion_anual` (todas), `orientacion_por_universo` (todas y relevantes), tópicos y decisiones por año.
 - `topicos.json`: 14 componentes auditados y cruce blando con H/D/N.
 - `estructura_actas.json`: distribución por quintil documental.
-- `actores.json`: 62 perfiles para 55 personas. `actor_id` es alias de `perfil_id` (persona y función); `persona_id` agrupa funciones. Radar, tópicos y serie son del perfil; el léxico abarca todas las funciones de la persona.
+- `actores.json`: 61 perfiles para 55 personas. `actor_id` es alias de `perfil_id` (persona y función); `persona_id` agrupa funciones. Radar, tópicos y serie son del perfil; el léxico abarca todas las funciones de la persona.
 - `reuniones.json`: 132 fichas agregadas, acuerdos, dispersión y votos trazables.
 - `actas/index.json`: selector de reuniones.
 - `actas/2005.json` … `actas/2015.json`: intervenciones para carga diferida.

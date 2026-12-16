@@ -488,6 +488,146 @@ def export_votes(valid, out):
     return agreements, base_votes
 
 
+# Cargos del corpus BCCh. La subrogación no cambia la función institucional.
+BANK_STAFF = {
+    "Economista Senior",
+    "Economista Sénior",
+    "Fiscal y Ministro de Fe",
+    "Gerente Asesor de Comunicaciones",
+    "Gerente General",
+    "Gerente de Análisis Internacional",
+    "Gerente de Análisis Macroeconómico",
+    "Gerente de Análisis Macroeconómico Interino",
+    "Gerente de División Estadísticas",
+    "Gerente de División Estudios",
+    "Gerente de División Internacional",
+    "Gerente de División Operaciones Financieras",
+    "Gerente de División Política Financiera",
+    "Gerente de División de Estadísticas",
+    "Gerente de División de Política Financiera",
+    "Gerente de Estabilidad Financiera",
+    "Gerente de Estrategia y Comunicación de Política Monetaria",
+    "Gerente de Información e Investigación Estadística",
+    "Gerente de Investigación Económica",
+    "Gerente de Mercados Financieros",
+    "Gerente de Mercados Financieros Nacionales",
+    "Gerente de Mercados Nacionales",
+    "Gerente de Modelación y Análisis Económico",
+    "Gerente de Operaciones Monetarias",
+    "Jefe del Departamento Análisis Internacional",
+    "Subgerente General",
+}
+
+
+def actor_type(cargo):
+    role = cargo.strip().removesuffix(" (S)")
+    if role == "Consejo":
+        return "consejo_institucional"
+    if role in {"Consejero", "Consejera", "Presidente del Banco Central", "Vicepresidente del Banco Central"}:
+        return "miembro_consejo"
+    if role in {
+        "Ministro de Hacienda",
+        "Ministra de Hacienda",
+        "Subsecretario de Hacienda",
+        "Subsecretaria de Hacienda",
+        "Asesor del Ministro de Hacienda",
+        "Asesor del Ministerio de Hacienda",
+    }:
+        return "hacienda_gobierno"
+    if role in BANK_STAFF:
+        return "staff_tecnico"
+    raise ValueError(f"Cargo sin clasificación institucional: {cargo!r}")
+
+
+def export_actor_indices(valid, out):
+    grouped(valid, ["tipo_actor", "actor"]).sort_values(
+        ["tipo_actor", "n_intervenciones"], ascending=[True, False]
+    ).to_csv(out / "indices_por_tipo_y_actor.csv", index=False, lineterminator="\n")
+    actor_year = grouped(valid, ["tipo_actor", "actor", "anio"])
+    actor_year.to_csv(out / "indices_actor_por_anio.csv", index=False, lineterminator="\n")
+    annual_variation = []
+    for (actor_type, actor), group in actor_year.groupby(["tipo_actor", "actor"]):
+        group = group.sort_values("anio")
+        total_n = int(group.n_intervenciones.sum())
+        if len(group) < 2 or total_n < 20:
+            continue
+        years = group.anio.astype(int).to_numpy()
+        scores = group.score_hd_continuo_medio.to_numpy()
+        slope = float(np.polyfit(years, scores, 1)[0]) if len(group) >= 3 else np.nan
+        annual_variation.append(
+            {
+                "tipo_actor": actor_type,
+                "actor": actor,
+                "anios_observados": len(group),
+                "n_intervenciones": total_n,
+                "anio_inicial": int(years[0]),
+                "score_inicial": float(scores[0]),
+                "anio_final": int(years[-1]),
+                "score_final": float(scores[-1]),
+                "cambio_primero_ultimo": float(scores[-1] - scores[0]),
+                "min_score_anual": float(scores.min()),
+                "max_score_anual": float(scores.max()),
+                "rango_score_anual": float(scores.max() - scores.min()),
+                "pendiente_anual": slope,
+            }
+        )
+    pd.DataFrame(annual_variation).sort_values(
+        ["tipo_actor", "n_intervenciones"], ascending=[True, False]
+    ).to_csv(out / "variacion_anual_por_actor.csv", index=False, lineterminator="\n")
+
+
+def export_radar(valid, topic_assignment, out):
+    radar_axes = {
+        "actividad_demanda_ciclo": ["tema_nmf_01"],
+        "mercado_laboral_empleo": ["tema_nmf_02"],
+        "inflacion_expectativas_meta": ["tema_nmf_09"],
+        "entorno_externo_commodities_economias": ["tema_nmf_03", "tema_nmf_08", "tema_nmf_13"],
+        "tipo_cambio_real_nominal": ["tema_nmf_10"],
+        "tasas_interes_plazos": ["tema_nmf_12"],
+    }
+    radar_documents = topic_assignment[["actor", "tipo_actor"]].copy()
+    for axis, topics in radar_axes.items():
+        radar_documents[axis] = topic_assignment[[f"peso_{topic}" for topic in topics]].sum(axis=1)
+    radar_actor = radar_documents.groupby(["tipo_actor", "actor"], as_index=False)[list(radar_axes)].mean()
+    actor_counts = valid.groupby(["tipo_actor", "actor"]).size().rename("n_intervenciones").reset_index()
+    radar_actor = actor_counts.merge(
+        radar_actor, on=["tipo_actor", "actor"], how="left", validate="one_to_one"
+    )
+    radar_long = radar_actor.melt(
+        id_vars=["tipo_actor", "actor", "n_intervenciones"],
+        value_vars=list(radar_axes),
+        var_name="eje_radar",
+        value_name="peso_medio_bruto",
+    )
+    totals = radar_long.groupby(["tipo_actor", "actor"]).peso_medio_bruto.transform("sum")
+    radar_long["proporcion_seis_ejes"] = radar_long.peso_medio_bruto / totals
+    corpus_axes = {axis: float(radar_documents[axis].mean()) for axis in radar_axes}
+    corpus_total = sum(corpus_axes.values())
+    corpus_share = {axis: value / corpus_total for axis, value in corpus_axes.items()}
+    radar_long["proporcion_corpus"] = radar_long.eje_radar.map(corpus_share)
+    radar_long["indice_especializacion_base100"] = (
+        100 * radar_long.proporcion_seis_ejes / radar_long.proporcion_corpus
+    )
+    radar_long["muestra_apta_radar"] = radar_long.tipo_actor.eq(
+        "miembro_consejo"
+    ) & radar_long.n_intervenciones.ge(100)
+    radar_long["puntaje_fifa_percentil_0_100"] = np.nan
+    for _axis, group in radar_long[radar_long.muestra_apta_radar].groupby("eje_radar"):
+        ranks = group.indice_especializacion_base100.rank(method="average")
+        radar_long.loc[group.index, "puntaje_fifa_percentil_0_100"] = 100 * (ranks - 1) / (len(group) - 1)
+    radar_long["componentes_nmf"] = radar_long.eje_radar.map(lambda axis: "|".join(radar_axes[axis]))
+    radar_long.sort_values(["actor", "eje_radar"]).to_csv(
+        out / "radar_tematico_actores.csv", index=False, lineterminator="\n"
+    )
+    radar_wide = radar_long.pivot(
+        index=["tipo_actor", "actor", "n_intervenciones", "muestra_apta_radar"],
+        columns="eje_radar",
+        values="puntaje_fifa_percentil_0_100",
+    ).reset_index()
+    radar_wide.to_csv(out / "radar_tematico_actores_ancho.csv", index=False, lineterminator="\n")
+    return radar_axes, radar_long, corpus_share
+
+
 def run(out=OUT, overwrite=False):
     out = Path(out)
     if out.exists():
@@ -545,18 +685,7 @@ def run(out=OUT, overwrite=False):
         ),
         axis=1,
     )
-    cargo_lower = data.cargo.str.lower()
-    data["tipo_actor"] = "staff_tecnico"
-    data.loc[cargo_lower.str.contains(r"ministro|ministerio|subsecretario", regex=True), "tipo_actor"] = (
-        "hacienda_gobierno"
-    )
-    data.loc[
-        cargo_lower.str.contains(
-            r"consejer|presidente del banco central|vicepresidente del banco central", regex=True
-        ),
-        "tipo_actor",
-    ] = "miembro_consejo"
-    data.loc[data.actor.eq("Consejo del Banco Central de Chile"), "tipo_actor"] = "consejo_institucional"
+    data["tipo_actor"] = data.cargo.map(actor_type)
     valid = data[data.etiqueta_analisis.isin(LABELS)].copy()
     data.drop(columns=["texto"]).to_csv(out / "tabla_maestra.csv", index=False, lineterminator="\n")
     export_indices(data, out)
@@ -567,40 +696,7 @@ def run(out=OUT, overwrite=False):
     grouped(valid, ["actor"]).sort_values("n_intervenciones", ascending=False).to_csv(
         out / "indices_por_actor.csv", index=False, lineterminator="\n"
     )
-    grouped(valid, ["tipo_actor", "actor"]).sort_values(
-        ["tipo_actor", "n_intervenciones"], ascending=[True, False]
-    ).to_csv(out / "indices_por_tipo_y_actor.csv", index=False, lineterminator="\n")
-    actor_year = grouped(valid, ["tipo_actor", "actor", "anio"])
-    actor_year.to_csv(out / "indices_actor_por_anio.csv", index=False, lineterminator="\n")
-    annual_variation = []
-    for (actor_type, actor), group in actor_year.groupby(["tipo_actor", "actor"]):
-        group = group.sort_values("anio")
-        total_n = int(group.n_intervenciones.sum())
-        if len(group) < 2 or total_n < 20:
-            continue
-        years = group.anio.astype(int).to_numpy()
-        scores = group.score_hd_continuo_medio.to_numpy()
-        slope = float(np.polyfit(years, scores, 1)[0]) if len(group) >= 3 else np.nan
-        annual_variation.append(
-            {
-                "tipo_actor": actor_type,
-                "actor": actor,
-                "anios_observados": len(group),
-                "n_intervenciones": total_n,
-                "anio_inicial": int(years[0]),
-                "score_inicial": float(scores[0]),
-                "anio_final": int(years[-1]),
-                "score_final": float(scores[-1]),
-                "cambio_primero_ultimo": float(scores[-1] - scores[0]),
-                "min_score_anual": float(scores.min()),
-                "max_score_anual": float(scores.max()),
-                "rango_score_anual": float(scores.max() - scores.min()),
-                "pendiente_anual": slope,
-            }
-        )
-    pd.DataFrame(annual_variation).sort_values(
-        ["tipo_actor", "n_intervenciones"], ascending=[True, False]
-    ).to_csv(out / "variacion_anual_por_actor.csv", index=False, lineterminator="\n")
+    export_actor_indices(valid, out)
     # Tópicos descubiertos solo desde texto: NMF no recibe topico_humano ni keywords_humano.
     sentence_texts = [
         sentence
@@ -1040,54 +1136,7 @@ def run(out=OUT, overwrite=False):
     aggregate_model_topics(["meeting_id", "fecha", "anio"], "topicos_modelo_por_reunion.csv")
     aggregate_model_topics(["anio"], "topicos_modelo_por_anio.csv")
     aggregate_model_topics(["actor"], "topicos_modelo_por_actor.csv")
-    radar_axes = {
-        "actividad_demanda_ciclo": ["tema_nmf_01"],
-        "mercado_laboral_empleo": ["tema_nmf_02"],
-        "inflacion_expectativas_meta": ["tema_nmf_09"],
-        "entorno_externo_commodities_economias": ["tema_nmf_03", "tema_nmf_08", "tema_nmf_13"],
-        "tipo_cambio_real_nominal": ["tema_nmf_10"],
-        "tasas_interes_plazos": ["tema_nmf_12"],
-    }
-    radar_documents = topic_assignment[["actor", "tipo_actor"]].copy()
-    for axis, topics in radar_axes.items():
-        radar_documents[axis] = topic_assignment[[f"peso_{topic}" for topic in topics]].sum(axis=1)
-    radar_actor = radar_documents.groupby(["tipo_actor", "actor"], as_index=False)[list(radar_axes)].mean()
-    actor_counts = valid.groupby(["tipo_actor", "actor"]).size().rename("n_intervenciones").reset_index()
-    radar_actor = actor_counts.merge(
-        radar_actor, on=["tipo_actor", "actor"], how="left", validate="one_to_one"
-    )
-    radar_long = radar_actor.melt(
-        id_vars=["tipo_actor", "actor", "n_intervenciones"],
-        value_vars=list(radar_axes),
-        var_name="eje_radar",
-        value_name="peso_medio_bruto",
-    )
-    totals = radar_long.groupby(["tipo_actor", "actor"]).peso_medio_bruto.transform("sum")
-    radar_long["proporcion_seis_ejes"] = radar_long.peso_medio_bruto / totals
-    corpus_axes = {axis: float(radar_documents[axis].mean()) for axis in radar_axes}
-    corpus_total = sum(corpus_axes.values())
-    corpus_share = {axis: value / corpus_total for axis, value in corpus_axes.items()}
-    radar_long["proporcion_corpus"] = radar_long.eje_radar.map(corpus_share)
-    radar_long["indice_especializacion_base100"] = (
-        100 * radar_long.proporcion_seis_ejes / radar_long.proporcion_corpus
-    )
-    radar_long["muestra_apta_radar"] = radar_long.tipo_actor.eq(
-        "miembro_consejo"
-    ) & radar_long.n_intervenciones.ge(100)
-    radar_long["puntaje_fifa_percentil_0_100"] = np.nan
-    for _axis, group in radar_long[radar_long.muestra_apta_radar].groupby("eje_radar"):
-        ranks = group.indice_especializacion_base100.rank(method="average")
-        radar_long.loc[group.index, "puntaje_fifa_percentil_0_100"] = 100 * (ranks - 1) / (len(group) - 1)
-    radar_long["componentes_nmf"] = radar_long.eje_radar.map(lambda axis: "|".join(radar_axes[axis]))
-    radar_long.sort_values(["actor", "eje_radar"]).to_csv(
-        out / "radar_tematico_actores.csv", index=False, lineterminator="\n"
-    )
-    radar_wide = radar_long.pivot(
-        index=["tipo_actor", "actor", "n_intervenciones", "muestra_apta_radar"],
-        columns="eje_radar",
-        values="puntaje_fifa_percentil_0_100",
-    ).reset_index()
-    radar_wide.to_csv(out / "radar_tematico_actores_ancho.csv", index=False, lineterminator="\n")
+    radar_axes, radar_long, corpus_share = export_radar(valid, topic_assignment, out)
     # Evolución de los mismos seis ejes, para que el tiempo y las tarjetas sean comparables.
     temporal_documents = topic_assignment[["meeting_id", "fecha", "anio"]].copy()
     for axis, topics in radar_axes.items():

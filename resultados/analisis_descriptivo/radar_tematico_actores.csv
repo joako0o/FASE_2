@@ -155,12 +155,12 @@ miembro_consejo,José De Gregorio Rebeco,1047,inflacion_expectativas_meta,0.0605
 miembro_consejo,José De Gregorio Rebeco,1047,mercado_laboral_empleo,0.08034638649454347,0.16874003864090595,0.1720143210368341,98.09650593265023,True,37.5,tema_nmf_02
 miembro_consejo,José De Gregorio Rebeco,1047,tasas_interes_plazos,0.03492088672026314,0.07333935017665144,0.0867820376501816,84.50982733579312,True,37.5,tema_nmf_12
 miembro_consejo,José De Gregorio Rebeco,1047,tipo_cambio_real_nominal,0.05665646683962787,0.11898748432731661,0.1030056339483587,115.51551091561684,True,75.0,tema_nmf_10
-hacienda_gobierno,Juan Pablo Araya Marco,1,actividad_demanda_ciclo,0.1944598173249948,0.4039070223945905,0.20378171244669416,198.2057258941946,False,,tema_nmf_01
-hacienda_gobierno,Juan Pablo Araya Marco,1,entorno_externo_commodities_economias,0.10771387250089677,0.22372945789472212,0.32296667399977397,69.27323340329495,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
-hacienda_gobierno,Juan Pablo Araya Marco,1,inflacion_expectativas_meta,0.010978285091882319,0.02280268748298964,0.1114496209181575,20.46008527901112,False,,tema_nmf_09
-hacienda_gobierno,Juan Pablo Araya Marco,1,mercado_laboral_empleo,0.05612386180590203,0.11657329631973097,0.1720143210368341,67.76952966303816,False,,tema_nmf_02
-hacienda_gobierno,Juan Pablo Araya Marco,1,tasas_interes_plazos,0.06328656416834018,0.13145074413032928,0.0867820376501816,151.4722950620349,False,,tema_nmf_12
-hacienda_gobierno,Juan Pablo Araya Marco,1,tipo_cambio_real_nominal,0.048884582059967284,0.1015367917776374,0.1030056339483587,98.57401763921214,False,,tema_nmf_10
+staff_tecnico,Juan Pablo Araya Marco,1,actividad_demanda_ciclo,0.1944598173249948,0.4039070223945905,0.20378171244669416,198.2057258941946,False,,tema_nmf_01
+staff_tecnico,Juan Pablo Araya Marco,1,entorno_externo_commodities_economias,0.10771387250089677,0.22372945789472212,0.32296667399977397,69.27323340329495,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
+staff_tecnico,Juan Pablo Araya Marco,1,inflacion_expectativas_meta,0.010978285091882319,0.02280268748298964,0.1114496209181575,20.46008527901112,False,,tema_nmf_09
+staff_tecnico,Juan Pablo Araya Marco,1,mercado_laboral_empleo,0.05612386180590203,0.11657329631973097,0.1720143210368341,67.76952966303816,False,,tema_nmf_02
+staff_tecnico,Juan Pablo Araya Marco,1,tasas_interes_plazos,0.06328656416834018,0.13145074413032928,0.0867820376501816,151.4722950620349,False,,tema_nmf_12
+staff_tecnico,Juan Pablo Araya Marco,1,tipo_cambio_real_nominal,0.048884582059967284,0.1015367917776374,0.1030056339483587,98.57401763921214,False,,tema_nmf_10
 hacienda_gobierno,Julio Dittborn Cordua,2,actividad_demanda_ciclo,0.14870186907721483,0.20775181280537014,0.20378171244669416,101.94821228608258,False,,tema_nmf_01
 hacienda_gobierno,Julio Dittborn Cordua,2,entorno_externo_commodities_economias,0.26752701106291643,0.37376276349198523,0.32296667399977397,115.72796625209905,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
 hacienda_gobierno,Julio Dittborn Cordua,2,inflacion_expectativas_meta,0.113729801324049,0.15889223546206355,0.1114496209181575,142.56866389769536,False,,tema_nmf_09
@@ -239,24 +239,18 @@ miembro_consejo,María Elena Ovalle Molina,17,inflacion_expectativas_meta,0.1273
 miembro_consejo,María Elena Ovalle Molina,17,mercado_laboral_empleo,0.11695325080843048,0.18954328648695548,0.1720143210368341,110.1904105102783,False,,tema_nmf_02
 miembro_consejo,María Elena Ovalle Molina,17,tasas_interes_plazos,0.05866729236626109,0.09508065254728794,0.0867820376501816,109.56259511969293,False,,tema_nmf_12
 miembro_consejo,María Elena Ovalle Molina,17,tipo_cambio_real_nominal,0.04248644022258194,0.06885673938307717,0.1030056339483587,66.84754682214577,False,,tema_nmf_10
-staff_tecnico,María Eugenia Wagner Brizzi,1,actividad_demanda_ciclo,0.18730826032002815,0.28115949484583486,0.20378171244669416,137.97091577556617,False,,tema_nmf_01
-staff_tecnico,María Eugenia Wagner Brizzi,1,entorno_externo_commodities_economias,0.1586069375752859,0.238077308344655,0.32296667399977397,73.7157507293838,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
-staff_tecnico,María Eugenia Wagner Brizzi,1,inflacion_expectativas_meta,0.2215076714846835,0.33249459961190775,0.1114496209181575,298.33623198779077,False,,tema_nmf_09
-staff_tecnico,María Eugenia Wagner Brizzi,1,mercado_laboral_empleo,0.07129677711351924,0.10702019122447497,0.1720143210368341,62.215861202369496,False,,tema_nmf_02
-staff_tecnico,María Eugenia Wagner Brizzi,1,tasas_interes_plazos,0.0,0.0,0.0867820376501816,0.0,False,,tema_nmf_12
-staff_tecnico,María Eugenia Wagner Brizzi,1,tipo_cambio_real_nominal,0.0274796594297381,0.04124840597312737,0.1030056339483587,40.044805698499005,False,,tema_nmf_10
-hacienda_gobierno,María Olivia Recart Herrera,4,actividad_demanda_ciclo,0.12602282601834464,0.24528335946710852,0.20378171244669416,120.36573671019204,False,,tema_nmf_01
-staff_tecnico,María Olivia Recart Herrera,10,actividad_demanda_ciclo,0.13932548428518793,0.3283171791360213,0.20378171244669416,161.11218970245113,False,,tema_nmf_01
-hacienda_gobierno,María Olivia Recart Herrera,4,entorno_externo_commodities_economias,0.09632563462718285,0.18748250623039792,0.32296667399977397,58.05010898137717,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
-staff_tecnico,María Olivia Recart Herrera,10,entorno_externo_commodities_economias,0.11274457054874565,0.265679890189347,0.32296667399977397,82.26232350819359,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
-hacienda_gobierno,María Olivia Recart Herrera,4,inflacion_expectativas_meta,0.09685861655592293,0.188519870667834,0.1114496209181575,169.15254544138168,False,,tema_nmf_09
-staff_tecnico,María Olivia Recart Herrera,10,inflacion_expectativas_meta,0.04961233346271005,0.11691027995633017,0.1114496209181575,104.89966586982175,False,,tema_nmf_09
-hacienda_gobierno,María Olivia Recart Herrera,4,mercado_laboral_empleo,0.07745032578164963,0.15074472379138423,0.1720143210368341,87.63498462381204,False,,tema_nmf_02
-staff_tecnico,María Olivia Recart Herrera,10,mercado_laboral_empleo,0.06945901425749904,0.16367850966813532,0.1720143210368341,95.15400152821357,False,,tema_nmf_02
-hacienda_gobierno,María Olivia Recart Herrera,4,tasas_interes_plazos,0.10279161453708213,0.20006750630265513,0.0867820376501816,230.54022666433264,False,,tema_nmf_12
-staff_tecnico,María Olivia Recart Herrera,10,tasas_interes_plazos,0.017632764390380938,0.041551188533248226,0.0867820376501816,47.879941124154136,False,,tema_nmf_12
-hacienda_gobierno,María Olivia Recart Herrera,4,tipo_cambio_real_nominal,0.0143356366534075,0.0279020335406203,0.1030056339483587,27.087871285379236,False,,tema_nmf_10
-staff_tecnico,María Olivia Recart Herrera,10,tipo_cambio_real_nominal,0.0355882884464128,0.08386295251691792,0.1030056339483587,81.41588892017512,False,,tema_nmf_10
+hacienda_gobierno,María Eugenia Wagner Brizzi,1,actividad_demanda_ciclo,0.18730826032002815,0.28115949484583486,0.20378171244669416,137.97091577556617,False,,tema_nmf_01
+hacienda_gobierno,María Eugenia Wagner Brizzi,1,entorno_externo_commodities_economias,0.1586069375752859,0.238077308344655,0.32296667399977397,73.7157507293838,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
+hacienda_gobierno,María Eugenia Wagner Brizzi,1,inflacion_expectativas_meta,0.2215076714846835,0.33249459961190775,0.1114496209181575,298.33623198779077,False,,tema_nmf_09
+hacienda_gobierno,María Eugenia Wagner Brizzi,1,mercado_laboral_empleo,0.07129677711351924,0.10702019122447497,0.1720143210368341,62.215861202369496,False,,tema_nmf_02
+hacienda_gobierno,María Eugenia Wagner Brizzi,1,tasas_interes_plazos,0.0,0.0,0.0867820376501816,0.0,False,,tema_nmf_12
+hacienda_gobierno,María Eugenia Wagner Brizzi,1,tipo_cambio_real_nominal,0.0274796594297381,0.04124840597312737,0.1030056339483587,40.044805698499005,False,,tema_nmf_10
+hacienda_gobierno,María Olivia Recart Herrera,14,actividad_demanda_ciclo,0.13552472478037556,0.30122519223776456,0.20378171244669416,147.8175782415019,False,,tema_nmf_01
+hacienda_gobierno,María Olivia Recart Herrera,14,entorno_externo_commodities_economias,0.1080534459997277,0.24016591877214433,0.32296667399977397,74.36244606844866,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
+hacienda_gobierno,María Olivia Recart Herrera,14,inflacion_expectativas_meta,0.0631112714893423,0.14027480902510345,0.1114496209181575,125.86387272516036,False,,tema_nmf_09
+hacienda_gobierno,María Olivia Recart Herrera,14,mercado_laboral_empleo,0.07174224612154208,0.15945851883891682,0.1720143210368341,92.7007227524802,False,,tema_nmf_02
+hacienda_gobierno,María Olivia Recart Herrera,14,tasas_interes_plazos,0.041963864432295564,0.09327134330021618,0.0867820376501816,107.47770601583818,False,,tema_nmf_12
+hacienda_gobierno,María Olivia Recart Herrera,14,tipo_cambio_real_nominal,0.029516102219839857,0.06560421782585474,0.1030056339483587,63.689931619415155,False,,tema_nmf_10
 staff_tecnico,Matías Bernier Bórquez,45,actividad_demanda_ciclo,0.0432956574528105,0.0624049199470341,0.20378171244669416,30.623415221009182,False,,tema_nmf_01
 staff_tecnico,Matías Bernier Bórquez,45,entorno_externo_commodities_economias,0.2526159506336067,0.3641122251998695,0.32296667399977397,112.73987519843125,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
 staff_tecnico,Matías Bernier Bórquez,45,inflacion_expectativas_meta,0.04072153187276301,0.05869466099250589,0.1114496209181575,52.66474709286633,False,,tema_nmf_09
@@ -275,12 +269,12 @@ staff_tecnico,Miguel Ricaurte Bermúdez,21,inflacion_expectativas_meta,0.0712650
 staff_tecnico,Miguel Ricaurte Bermúdez,21,mercado_laboral_empleo,0.08640017240465869,0.10765878887719763,0.1720143210368341,62.587107996748855,False,,tema_nmf_02
 staff_tecnico,Miguel Ricaurte Bermúdez,21,tasas_interes_plazos,0.051637328793814566,0.06434260631748424,0.0867820376501816,74.1427697017778,False,,tema_nmf_12
 staff_tecnico,Miguel Ricaurte Bermúdez,21,tipo_cambio_real_nominal,0.06428296142059377,0.08009967549101307,0.1030056339483587,77.76242174400927,False,,tema_nmf_10
-hacienda_gobierno,Miguel Ángel Nacrur Gazali,7,actividad_demanda_ciclo,0.149664967159139,0.19745457318346102,0.20378171244669416,96.89513882906043,False,,tema_nmf_01
-hacienda_gobierno,Miguel Ángel Nacrur Gazali,7,entorno_externo_commodities_economias,0.20830512405986146,0.27481915202930157,0.32296667399977397,85.09210830511073,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
-hacienda_gobierno,Miguel Ángel Nacrur Gazali,7,inflacion_expectativas_meta,0.018019153798837294,0.023772860075486933,0.1114496209181575,21.3305885472185,False,,tema_nmf_09
-hacienda_gobierno,Miguel Ángel Nacrur Gazali,7,mercado_laboral_empleo,0.1407108593726278,0.18564132413270407,0.1720143210368341,107.92201661683272,False,,tema_nmf_02
-hacienda_gobierno,Miguel Ángel Nacrur Gazali,7,tasas_interes_plazos,0.08126945908231327,0.10721965641355528,0.0867820376501816,123.55051726920463,False,,tema_nmf_12
-hacienda_gobierno,Miguel Ángel Nacrur Gazali,7,tipo_cambio_real_nominal,0.16000207904816063,0.2110924341654912,0.1030056339483587,204.9329013122925,False,,tema_nmf_10
+staff_tecnico,Miguel Ángel Nacrur Gazali,7,actividad_demanda_ciclo,0.149664967159139,0.19745457318346102,0.20378171244669416,96.89513882906043,False,,tema_nmf_01
+staff_tecnico,Miguel Ángel Nacrur Gazali,7,entorno_externo_commodities_economias,0.20830512405986146,0.27481915202930157,0.32296667399977397,85.09210830511073,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
+staff_tecnico,Miguel Ángel Nacrur Gazali,7,inflacion_expectativas_meta,0.018019153798837294,0.023772860075486933,0.1114496209181575,21.3305885472185,False,,tema_nmf_09
+staff_tecnico,Miguel Ángel Nacrur Gazali,7,mercado_laboral_empleo,0.1407108593726278,0.18564132413270407,0.1720143210368341,107.92201661683272,False,,tema_nmf_02
+staff_tecnico,Miguel Ángel Nacrur Gazali,7,tasas_interes_plazos,0.08126945908231327,0.10721965641355528,0.0867820376501816,123.55051726920463,False,,tema_nmf_12
+staff_tecnico,Miguel Ángel Nacrur Gazali,7,tipo_cambio_real_nominal,0.16000207904816063,0.2110924341654912,0.1030056339483587,204.9329013122925,False,,tema_nmf_10
 hacienda_gobierno,Nicolás Eyzaguirre Guzmán,78,actividad_demanda_ciclo,0.06893866699252887,0.17304380962929947,0.20378171244669416,84.91626041986707,False,,tema_nmf_01
 hacienda_gobierno,Nicolás Eyzaguirre Guzmán,78,entorno_externo_commodities_economias,0.1197243715452564,0.30052164135854414,0.32296667399977397,93.05035644598875,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
 hacienda_gobierno,Nicolás Eyzaguirre Guzmán,78,inflacion_expectativas_meta,0.035615391838531935,0.08939864018327674,0.1114496209181575,80.21439592775843,False,,tema_nmf_09
@@ -299,12 +293,12 @@ miembro_consejo,Pablo García Silva,100,tasas_interes_plazos,0.06554583845322841
 staff_tecnico,Pablo García Silva,465,tasas_interes_plazos,0.06991038277016198,0.11863105952341461,0.0867820376501816,136.7000161964581,False,,tema_nmf_12
 miembro_consejo,Pablo García Silva,100,tipo_cambio_real_nominal,0.08737139817259211,0.12150020071532787,0.1030056339483587,117.95490795798734,True,87.5,tema_nmf_10
 staff_tecnico,Pablo García Silva,465,tipo_cambio_real_nominal,0.0734341220595055,0.12461049932641796,0.1030056339483587,120.97445018288101,False,,tema_nmf_10
-hacienda_gobierno,Pablo Mattar Oyarzún,1,actividad_demanda_ciclo,0.07461217446411321,0.34147210424497176,0.20378171244669416,167.56758992016768,False,,tema_nmf_01
-hacienda_gobierno,Pablo Mattar Oyarzún,1,entorno_externo_commodities_economias,0.09728373351184125,0.4452313771805891,0.32296667399977397,137.85675520840292,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
-hacienda_gobierno,Pablo Mattar Oyarzún,1,inflacion_expectativas_meta,0.0025736025986583463,0.011778419556407417,0.1114496209181575,10.568380097996783,False,,tema_nmf_09
-hacienda_gobierno,Pablo Mattar Oyarzún,1,mercado_laboral_empleo,0.022293749237051,0.10203017829412107,0.1720143210368341,59.31493243069742,False,,tema_nmf_02
-hacienda_gobierno,Pablo Mattar Oyarzún,1,tasas_interes_plazos,0.004426108870060218,0.020256650075300288,0.0867820376501816,23.341984843631863,False,,tema_nmf_12
-hacienda_gobierno,Pablo Mattar Oyarzún,1,tipo_cambio_real_nominal,0.01731215321883657,0.07923127064861031,0.1030056339483587,76.9193563609661,False,,tema_nmf_10
+staff_tecnico,Pablo Mattar Oyarzún,1,actividad_demanda_ciclo,0.07461217446411321,0.34147210424497176,0.20378171244669416,167.56758992016768,False,,tema_nmf_01
+staff_tecnico,Pablo Mattar Oyarzún,1,entorno_externo_commodities_economias,0.09728373351184125,0.4452313771805891,0.32296667399977397,137.85675520840292,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
+staff_tecnico,Pablo Mattar Oyarzún,1,inflacion_expectativas_meta,0.0025736025986583463,0.011778419556407417,0.1114496209181575,10.568380097996783,False,,tema_nmf_09
+staff_tecnico,Pablo Mattar Oyarzún,1,mercado_laboral_empleo,0.022293749237051,0.10203017829412107,0.1720143210368341,59.31493243069742,False,,tema_nmf_02
+staff_tecnico,Pablo Mattar Oyarzún,1,tasas_interes_plazos,0.004426108870060218,0.020256650075300288,0.0867820376501816,23.341984843631863,False,,tema_nmf_12
+staff_tecnico,Pablo Mattar Oyarzún,1,tipo_cambio_real_nominal,0.01731215321883657,0.07923127064861031,0.1030056339483587,76.9193563609661,False,,tema_nmf_10
 staff_tecnico,Pablo Pincheira Brown,1,actividad_demanda_ciclo,0.005362227749812253,0.0061655494421867536,0.20378171244669416,3.025565625178244,False,,tema_nmf_01
 staff_tecnico,Pablo Pincheira Brown,1,entorno_externo_commodities_economias,0.4926421816280089,0.566445490540864,0.32296667399977397,175.38821684780407,False,,tema_nmf_03|tema_nmf_08|tema_nmf_13
 staff_tecnico,Pablo Pincheira Brown,1,inflacion_expectativas_meta,0.26298635761466105,0.302384655435527,0.1114496209181575,271.3195908109744,False,,tema_nmf_09
