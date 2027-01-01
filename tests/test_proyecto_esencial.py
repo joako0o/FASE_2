@@ -23,7 +23,8 @@ class TestProyectoEsencial(unittest.TestCase):
         scripts = list((ROOT / "scripts").glob("*.py"))
         tests = list((ROOT / "tests").glob("test_*.py"))
         self.assertEqual({p.name for p in scripts},
-                         {"modelo_final.py", "analisis_resultados.py", "preparar_datos_web.py", "cotejo_fase3.py"})
+                         {"modelo_final.py", "analisis_resultados.py", "preparar_datos_web.py",
+                          "cotejo_fase3.py", "md_a_pdf.py"})
         self.assertEqual([p.name for p in tests], ["test_proyecto_esencial.py"])
         # Documentos principales: README.md en raíz + docs/ con índice, prácticas y las tres guías.
         docs = {p.name for p in (ROOT / "docs").glob("*.md")}

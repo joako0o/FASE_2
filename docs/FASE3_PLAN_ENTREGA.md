@@ -44,7 +44,7 @@ y el banner de prevalencia.
 
 ### I1. La curva anual debe estar anclada a una validación, no ser solo descripción
 La intuición central: un dashboard comercial (MacroMicro/Hawkometer) muestra
-un índice y点胶. **La diferencia de este proyecto**: el índice puede
+un índice y punto. **La diferencia de este proyecto**: el índice puede
 **comprobarse contra la TPM que el Consejo realmente decide**. La curva anual
 de tono correlaciona **0,484** con la magnitud firmada de los acuerdos.
 Superponer la TPM decideda sobre la curva transforma una descripción en una
@@ -96,7 +96,7 @@ los blocks.
 El orden es **de mayor impacto y menor riesgo a mayor esfuerzo**. Cada paso
 es independiente y puede entregarse por separado.
 
-### Paso 1 — Ancla TPM sobre la curva anual (bloque 1) ⭐ prioridad
+### Paso 1 — Ancla TPM sobre la curva anual (bloque 1) — prioridad máxima
 - **Qué**: sobre la curva anual de tono ya existente, superponer la **TPM
   decideda** del Consejo y mostrar la corr 0,484. Re-escala la curva a
   **-10/+10** y marca los **shifts** (2009, 2015).

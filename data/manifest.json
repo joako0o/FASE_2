@@ -16,6 +16,7 @@
     "scripts/analisis_resultados.py": "4bec0504cb675e1f03f6fa38f8e573f6f2ae49ac295a42eb265f3b09a2e72976",
     "scripts/preparar_datos_web.py": "829a9f890aeecd279ca2b4f72630e21da074b03039e1ce01f933799be47bfeb3",
     "scripts/cotejo_fase3.py": "faf26d278e74da47bc57165143ed34df96a41905888d6be0ec11d1a3246e344d",
+    "scripts/md_a_pdf.py": "179c8a38a5c49a9191bda213be7f7a4eaf7055d804f990b3c15d5f0b4f228d10",
     "scripts/README.md": "38edc0dc6e5f536f568c2ee5f54f89dc65d829a0dc515b288d57cb2f06b793cd",
     "data/corpus_bcch_2005_2015.csv": "6ecf9cc07c2200e75acb6aa73d978e72e5a7aa45d03af16da5d8f913f1c436ac",
     "data/entrenamiento_wc600.csv": "573bea960318d4e1a58cb92f69f93708385ac0166570c2be7cada01f2063d0a2",
@@ -34,7 +35,7 @@
     "docs/README.md": "8494d5df6547d214678fa9a0ce79288756e04b04ba74b4e3b4cf9b7116c25834",
     "docs/PRACTICAS.md": "2147b1b2433974e340be88059f7e41be410eec3067eab3c3ed90229d95d100c7",
     "docs/FASE3_COTEJO_IDEAS.md": "9f40f31fe1424690b9e5e607b3970dfb8353e4a791ebc44848f443a1436edfa7",
-    "docs/FASE3_PLAN_ENTREGA.md": "c00af3854eb13e1c954cc9c60286ce24fbb0562954bbb69b576c205a7855eb09",
+    "docs/FASE3_PLAN_ENTREGA.md": "fd9c0e00d6d3c71c73a27e7ab64bc731d2b3423c39ec0d2860402ecb6921ed5f",
     "docs/adr/ADR-001-modelo-wc600.md": "9fe075aa9ff3419c66844fe0b7012a4e680b32289499eaca03cbf62fa21bf89c",
     "docs/adr/ADR-002-nmf-k14.md": "f86738e94a8e0cd8649e64e58956d4585b4f503902dce442399020890be8a1ea",
     "docs/adr/ADR-003-cotejo-fase3.md": "3b5e4a89d8f73548bfa65c3440c68d36e2b98e73d83e6696abfe3c45b1de8910"
