@@ -22,10 +22,17 @@ class TestProyectoEsencial(unittest.TestCase):
     def test_inventario_reducido(self):
         scripts = list((ROOT / "scripts").glob("*.py"))
         tests = list((ROOT / "tests").glob("test_*.py"))
-        self.assertEqual({p.name for p in scripts}, {"modelo_final.py", "analisis_resultados.py", "preparar_datos_web.py"})
+        self.assertEqual({p.name for p in scripts},
+                         {"modelo_final.py", "analisis_resultados.py", "preparar_datos_web.py",
+                          "cotejo_fase3.py"})
         self.assertEqual([p.name for p in tests], ["test_proyecto_esencial.py"])
-        # Cuatro documentos principales en el repositorio: README.md en raíz + 3 en docs/
-        self.assertEqual(len(list((ROOT / "docs").glob("*.md"))), 3)
+        # Documentos principales: README.md en raíz + docs/ con índice, prácticas y las tres guías.
+        docs = {p.name for p in (ROOT / "docs").glob("*.md")}
+        self.assertEqual(docs, {"README.md", "PRACTICAS.md", "CODEBOOK.md",
+                                "METODOLOGIA_Y_BENCHMARK.md", "RESULTADOS_LIMITACIONES.md",
+                                "FASE3_COTEJO_IDEAS.md"})
+        self.assertEqual({p.name for p in (ROOT / "docs" / "adr").glob("*.md")},
+                         {"ADR-001-modelo-wc600.md", "ADR-002-nmf-k14.md", "ADR-003-cotejo-fase3.md"})
 
     def test_integridad(self):
         manifest = json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))["sha256"]
