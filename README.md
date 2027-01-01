@@ -71,6 +71,9 @@ Cada intervención pesa igual. Los conteos separan entrenamiento, gold y predicc
 ```text
 ├── README.md                          Guía principal, arquitectura y fórmulas
 ├── requirements.txt                   Versiones fijadas de las dependencias
+├── Makefile                           Comandos estandarizados (install, test, cotejo, web)
+├── CONTRIBUTING.md                    Flujo, estilo y checklist para contribuir
+├── CHANGELOG.md                       Cambios notables por versión
 ├── data/
 │   ├── corpus_bcch_2005_2015.csv       Fuente canónica única del texto del corpus
 │   ├── entrenamiento_wc600.csv         Entrenamiento final (1.596 filas)
@@ -86,19 +89,27 @@ Cada intervención pesa igual. Los conteos separan entrenamiento, gold y predicc
 │   └── analisis_descriptivo/         Índices, acuerdos, votos, tópicos K=14 y radar
 ├── datos_web/                         Paquete generado bajo demanda para scrollytelling
 ├── docs/
+│   ├── README.md                      Índice de documentación (por tipo de lector)
+│   ├── PRACTICAS.md                   Mejores prácticas y auditoría del repositorio
 │   ├── CODEBOOK.md                   Criterios formales de postura H/D/N
 │   ├── METODOLOGIA_Y_BENCHMARK.md    Pipeline W+C+600, análisis factorial y benchmark
-│   └── RESULTADOS_LIMITACIONES.md    Evaluación, alcance y límites inferenciales
+│   ├── RESULTADOS_LIMITACIONES.md    Evaluación, alcance y límites inferenciales
+│   ├── FASE3_COTEJO_IDEAS.md          Ideas Fase 3 probadas contra los datos
+│   └── adr/                           Decisiones arquitectónicas (ADR-001…ADR-003)
 ├── scripts/
+│   ├── README.md                     Qué hace cada script y orden de ejecución
 │   ├── modelo_final.py
 │   ├── analisis_resultados.py
-│   └── preparar_datos_web.py
+│   ├── preparar_datos_web.py
+│   └── cotejo_fase3.py
 └── tests/test_proyecto_esencial.py
 ```
 
 ## Uso
 
 Las predicciones y tablas ya están publicadas. **Para comprobar la entrega basta con los pasos 1 y 2.** Los demás son opcionales. Ejecuta los comandos desde la raíz del repositorio con Python 3.11 y una terminal de Linux o macOS. En Windows usa `.venv\Scripts\python.exe` en lugar de `.venv/bin/python`.
+
+> **Comandos resumidos**: `make install` (dependencias), `make test` (pruebas), `make cotejo` (cotejo Fase 3), `make web` (datos_web). `make help` lista los targets.
 
 ### 1. Preparar el entorno
 
@@ -443,7 +454,12 @@ La estructura por quintiles describe la posición dentro del acta publicada, no 
 
 ## Documentación
 
+- [Índice de documentación](docs/README.md) — todo lo que no cabe en este README, clasificado por tipo de lector.
+- [Mejores prácticas y auditoría del repositorio](docs/PRACTICAS.md)
 - [Origen de las fórmulas, adaptaciones y límites](docs/METODOLOGIA_Y_BENCHMARK.md#procedencia-de-las-fórmulas)
 - [Criterios de etiquetado](docs/CODEBOOK.md)
 - [Método y comparación de modelos](docs/METODOLOGIA_Y_BENCHMARK.md)
 - [Resultados y límites de interpretación](docs/RESULTADOS_LIMITACIONES.md)
+- [Cotejo de ideas Fase 3](docs/FASE3_COTEJO_IDEAS.md) — 12 ideas probadas contra los datos reales
+- [Decisiones arquitectónicas (ADRs)](docs/adr/)
+- [Cómo contribuir](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
