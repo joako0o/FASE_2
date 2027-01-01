@@ -29,7 +29,7 @@ class TestProyectoEsencial(unittest.TestCase):
         docs = {p.name for p in (ROOT / "docs").glob("*.md")}
         self.assertEqual(docs, {"README.md", "PRACTICAS.md", "CODEBOOK.md",
                                 "METODOLOGIA_Y_BENCHMARK.md", "RESULTADOS_LIMITACIONES.md",
-                                "FASE3_COTEJO_IDEAS.md"})
+                                "FASE3_COTEJO_IDEAS.md", "FASE3_PLAN_ENTREGA.md"})
         self.assertEqual({p.name for p in (ROOT / "docs" / "adr").glob("*.md")},
                          {"ADR-001-modelo-wc600.md", "ADR-002-nmf-k14.md", "ADR-003-cotejo-fase3.md"})
 
