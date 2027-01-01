@@ -16,7 +16,7 @@
     "scripts/analisis_resultados.py": "4bec0504cb675e1f03f6fa38f8e573f6f2ae49ac295a42eb265f3b09a2e72976",
     "scripts/preparar_datos_web.py": "829a9f890aeecd279ca2b4f72630e21da074b03039e1ce01f933799be47bfeb3",
     "scripts/cotejo_fase3.py": "faf26d278e74da47bc57165143ed34df96a41905888d6be0ec11d1a3246e344d",
-    "scripts/md_a_pdf.py": "179c8a38a5c49a9191bda213be7f7a4eaf7055d804f990b3c15d5f0b4f228d10",
+    "scripts/md_a_pdf.py": "4542e3cd9324b4f6b9a9ff907c1da39d38971058f758ca16ee21b7505905d100",
     "scripts/README.md": "38edc0dc6e5f536f568c2ee5f54f89dc65d829a0dc515b288d57cb2f06b793cd",
     "data/corpus_bcch_2005_2015.csv": "6ecf9cc07c2200e75acb6aa73d978e72e5a7aa45d03af16da5d8f913f1c436ac",
     "data/entrenamiento_wc600.csv": "573bea960318d4e1a58cb92f69f93708385ac0166570c2be7cada01f2063d0a2",

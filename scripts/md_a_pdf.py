@@ -8,7 +8,6 @@ Uso: python scripts/md_a_pdf.py <entrada.md> <salida.pdf>
 """
 from __future__ import annotations
 
-import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -55,6 +54,7 @@ class PDFRenderer(HTMLParser):
         self.font_style = ""
         self.font_family = "DejaVu"
         self.font_size = 10
+        self.line_h = 6.0
         self.in_pre = False
         self.pre_buffer: list[str] = []
         # Estado de lista
@@ -67,7 +67,6 @@ class PDFRenderer(HTMLParser):
         self.table_rows: list[list[list[tuple[str, str]]]] = []
         self.current_row: list[list[tuple[str, str]]] = []
         self.current_cell: list[tuple[str, str]] = []
-        self.col_count = 0
         # Estado de heading
         self.heading_level = 0
         self.heading_buffer: list[str] = []
@@ -76,41 +75,40 @@ class PDFRenderer(HTMLParser):
     # --- helpers de estilo ---
     def _style_from(self, tag: str) -> str:
         style = self.font_style
-        if tag == "b" or tag == "strong":
+        if tag in ("b", "strong"):
             style = (style + "B") if "B" not in style else style
-        elif tag == "i" or tag == "em":
+        elif tag in ("i", "em"):
             style = (style + "I") if "I" not in style else style
         return style
 
     def _write_inline(self, text: str) -> None:
-        """Escribir texto inline, manejando saltos de línea y paginación."""
-        if self.in_pre:
-            self.pre_buffer.append(text)
+        """Escribir texto inline con wrapping manual, sin saltar línea.
+
+        Usa write() para que el texto fluya en la misma línea; solo salta
+        cuando la palabra no cabe en el ancho disponible.
+        """
+        if self.in_pre or not text:
+            if self.in_pre:
+                self.pre_buffer.append(text)
             return
-        if not text:
-            return
-        # Normalizar espacios y saltos
         text = text.replace("\n", " ")
         self.pdf.set_font(self.font_family, self.font_style, self.font_size)
-        # Preservar espacios: fpdf multi_cell colapsa espacios; usar cell con
-        # word wrap manual no es trivial. Escribir palabra por palabra para
-        # respetar espacios y wrapping.
-        for word in text.split(" "):
+        words = text.split(" ")
+        for index, word in enumerate(words):
             if word == "":
                 continue
-            if self.pdf.get_x() + self.pdf.get_string_width(word + " ") > self.pdf.w - self.pdf.r_margin:
-                self.pdf.ln(self.font_size * 0.6)
-            self.pdf.cell(self.pdf.get_string_width(word + " "),
-                          self.font_size * 0.6, word + " ", new_x="LMARGIN", new_y="NEXT")
+            space = " " if index < len(words) - 1 else ""
+            width = self.pdf.get_string_width(word + space)
+            max_x = self.pdf.w - self.pdf.r_margin
+            if self.pdf.get_x() + width > max_x and self.pdf.get_x() > self.pdf.l_margin:
+                self.pdf.ln(self.line_h)
+            self.pdf.write(self.line_h, word + space)
 
     # --- manejadores de tags ---
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._close_block()
             self.heading_level = int(tag[1])
-            if self.in_li:
-                self._close_li()
-            if self.in_table:
-                self._flush_table()
             self.pdf.ln(3)
             self.heading_buffer = []
             self._heading_open = True
@@ -120,30 +118,29 @@ class PDFRenderer(HTMLParser):
         elif tag in ("i", "em"):
             self.font_style = self._style_from(tag)
         elif tag == "code":
-            if self.in_pre:
-                return
-            self.font_family = "DejaVuMono"
+            if not self.in_pre:
+                self.font_family = "DejaVuMono"
         elif tag == "pre":
+            self._close_block()
             self.in_pre = True
             self.pre_buffer = []
         elif tag == "a":
-            pass  # links: el texto ya se escribe; omitimos URL en PDF
-        elif tag == "ul" or tag == "ol":
+            pass  # el texto se escribe; omitimos la URL en PDF
+        elif tag in ("ul", "ol"):
             self.list_depth += 1
         elif tag == "li":
             if self.in_li:
                 self._close_li()
-            indent = "  " * (self.list_depth - 1)
-            bullet = "• " if tag == "li" else "• "
-            self.pdf.set_font("DejaVu", self.font_style, self.font_size)
-            x0 = self.pdf.get_x()
-            self.pdf.cell(self.pdf.get_string_width(indent + bullet),
-                          self.font_size * 0.6, indent + bullet, new_x="LMARGIN", new_y="NEXT")
+            indent = "    " * (self.list_depth - 1)
+            self.pdf.set_font("DejaVu", "", self.font_size)
+            self.pdf.write(self.line_h, indent + "• ")
             self.in_li = True
+        elif tag == "p":
+            self._close_block()
         elif tag == "table":
+            self._close_block()
             self.in_table = True
             self.table_rows = []
-            self.col_count = 0
         elif tag == "tr":
             self.in_tr = True
             self.current_row = []
@@ -151,10 +148,8 @@ class PDFRenderer(HTMLParser):
             self.in_td = True
             self.current_cell = []
         elif tag == "br":
-            if self.in_pre:
-                self.pre_buffer.append("\n")
-            else:
-                self.pdf.ln(self.font_size * 0.6)
+            if not self.in_pre:
+                self.pdf.ln(self.line_h)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
@@ -178,10 +173,12 @@ class PDFRenderer(HTMLParser):
                 self._close_li()
         elif tag == "li":
             self._close_li()
+        elif tag == "p":
+            self.pdf.ln(self.line_h)
         elif tag == "table":
             self._flush_table()
         elif tag == "tr":
-            if self.in_td:
+            if self.in_td and self.current_cell:
                 self.current_row.append(self.current_cell)
             self.in_tr = False
         elif tag in ("td", "th"):
@@ -200,21 +197,29 @@ class PDFRenderer(HTMLParser):
             self._write_inline(data)
 
     # --- flush de bloques ---
+    def _close_block(self) -> None:
+        """Saltar una línea al cambiar de bloque (párrafo, heading, lista)."""
+        if self.in_li:
+            self._close_li()
+        if self.pdf.get_y() > 0 and not self.in_table and not self.in_pre:
+            # Evitar saltos excesivos cuando no hay contenido escrito.
+            pass
+
     def _flush_heading(self) -> None:
         text = "".join(self.heading_buffer).strip()
         if not text:
-            self.pdf.ln(1)
+            self.pdf.ln(2)
             return
         level = self.heading_level
         size = HEADING_SIZES[level]
         self.pdf.set_font("DejaVu", HEADING_BOLD[level], size)
         self.pdf.multi_cell(0, size * 0.6, text, new_x="LMARGIN", new_y="NEXT")
-        self.pdf.ln(1)
+        self.pdf.ln(1.5)
         self.pdf.set_font("DejaVu", "", 10)
 
     def _close_li(self) -> None:
         if self.in_li:
-            self.pdf.ln(self.font_size * 0.3)
+            self.pdf.ln(self.line_h * 0.4)
             self.in_li = False
 
     def _flush_pre(self) -> None:
@@ -233,9 +238,9 @@ class PDFRenderer(HTMLParser):
         if not self.table_rows:
             self.in_table = False
             return
-        # Normalizar columnas
         ncols = max(len(row) for row in self.table_rows)
-        self.table_rows = [row + [[] for _ in range(ncols - len(row))] for row in self.table_rows]
+        self.table_rows = [row + [[] for _ in range(ncols - len(row))]
+                           for row in self.table_rows]
         page_w = self.pdf.w - self.pdf.l_margin - self.pdf.r_margin
         col_w = page_w / ncols
         for ridx, row in enumerate(self.table_rows):
@@ -244,7 +249,7 @@ class PDFRenderer(HTMLParser):
             for cell in row:
                 text = " ".join(part for part, _ in cell).strip() or "—"
                 self.pdf.set_font("DejaVu", "B" if is_header else "", 8)
-                self.pdf.cell(col_w, 6, text[:40], border=1,
+                self.pdf.cell(col_w, 6, text[:50], border=1,
                               fill=is_header, new_x="RIGHT", new_y="TOP")
             self.pdf.ln(6)
         self.pdf.ln(2)
